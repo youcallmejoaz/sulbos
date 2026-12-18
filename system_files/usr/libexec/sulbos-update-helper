@@ -21,11 +21,13 @@ chmod 0755 "$state_dir"
 
 log() { echo "sulbos-update: $*" >&2; }
 
-write_state() { # json
-	local tmp
+write_state() { # json; also kept per verb so the panel can show status and check together
+	local tmp verb_file
+	verb_file="$state_dir/$(jq -r '.verb' <<<"$1").json"
 	tmp=$(mktemp -p "$state_dir")
 	printf '%s\n' "$1" >"$tmp"
 	chmod 0644 "$tmp"
+	cp -f "$tmp" "$verb_file.tmp" && mv -f "$verb_file.tmp" "$verb_file"
 	mv -f "$tmp" "$state"
 }
 
@@ -73,6 +75,7 @@ cmd_status() {
 		booted: {version: $h.status.booted.image.version, digest: $h.status.booted.image.imageDigest, ref: $h.spec.image.image},
 		staged: (if $h.status.staged then {version: $h.status.staged.image.version, digest: $h.status.staged.image.imageDigest, downloadOnly: $h.status.staged.downloadOnly} else null end),
 		rollback: (if $h.status.rollback then {version: $h.status.rollback.image.version, digest: $h.status.rollback.image.imageDigest} else null end),
+		rollbackQueued: ($h.status.rollbackQueued // false),
 		metered: ($metered == "yes")
 	}')"
 }

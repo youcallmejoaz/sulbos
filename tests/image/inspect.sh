@@ -53,6 +53,7 @@ echo "== Software Update helper (spec 6.3) =="
 for t in cosign skopeo jq; do command -v "$t" >/dev/null && pass "$t present" || bad "$t missing"; done
 [[ $(systemctl is-enabled sulbos-update-check.timer 2>/dev/null) == enabled ]] && pass "update check timer enabled" || bad "update check timer not enabled"
 [[ -f /usr/share/polkit-1/rules.d/50-sulbos-update.rules ]] && pass "update permissions rule present" || bad "update permissions rule missing"
+find /usr/lib64/qt6/plugins -name 'kcm_sulbos_update.so' | grep -q . && pass "Software Update page installed" || bad "Software Update page missing"
 grep -q '^REQUIRE_SIGNATURE=yes' /etc/sulbos/update.conf && pass "signature required for updates" || bad "signature not required for updates"
 
 echo "== Dell Latitude 3390 2-in-1 needs (docs/RESEARCH_NOTES.md R-10) =="

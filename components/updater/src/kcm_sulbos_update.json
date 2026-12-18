@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Description": "Check for, install and undo SulbOS updates",
+        "Icon": "system-software-update",
+        "Name": "Software Update",
+        "FormFactors": ["desktop", "tablet"]
+    },
+    "X-KDE-Keywords": "update,upgrade,software update,rollback,restore,beta,version",
+    "X-KDE-System-Settings-Parent-Category": "system"
+}

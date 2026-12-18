@@ -10,7 +10,21 @@ FROM scratch AS ctx
 COPY build_files /
 COPY system_files /system_files
 
+# Our native components, compiled against the exact Plasma, KDE Frameworks and Qt
+# of the base (spec 6.1). If they do not compile, the build fails and nothing ships.
+FROM ${BASE_IMAGE} AS components
+COPY components /src
+RUN --mount=type=cache,dst=/var/cache \
+    dnf5 install -y cmake extra-cmake-modules gcc-c++ \
+        qt6-qtbase-devel qt6-qtdeclarative-devel \
+        kf6-kcmutils-devel kf6-ki18n-devel kf6-kcoreaddons-devel && \
+    cmake -S /src/updater -B /build/updater -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && \
+    cmake --build /build/updater -j"$(nproc)" && \
+    DESTDIR=/out cmake --install /build/updater
+
 FROM ${BASE_IMAGE}
+
+COPY --from=components /out/usr /usr
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache \
