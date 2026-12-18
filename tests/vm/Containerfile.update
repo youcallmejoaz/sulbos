@@ -8,6 +8,9 @@ ARG BROKEN=0
 COPY ci-autologin.conf /etc/plasmalogin.conf.d/50-ci-autologin.conf
 COPY ci-testuser.service /etc/systemd/system/ci-testuser.service
 RUN systemctl enable ci-testuser.service
+# Test machines only: skip the first-boot "Welcome to Plasma" setup (plasma-setup), which
+# otherwise signs in its own setup account instead of the test user. Real installs keep it.
+RUN touch /etc/plasma-setup-done && (systemctl disable plasma-setup.service 2>/dev/null || true)
 COPY ci-registry.conf /etc/containers/registries.conf.d/50-sulbos-ci.conf
 # Test images are not signed; switch the signature check off on the test machine only.
 RUN sed -i 's/^REQUIRE_SIGNATURE=.*/REQUIRE_SIGNATURE=no/' /etc/sulbos/update.conf
