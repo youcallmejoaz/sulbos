@@ -6,3 +6,17 @@ library=org.kde.kwin.aurorae
 theme=__aurorae__svg__sulbos-light
 ButtonsOnLeft=XIA
 ButtonsOnRight=
+
+# Rounded corners on all four sides, matching design/tokens.json radius.window.
+# The window frame draws the outline and shadow, so the effect adds none of its own.
+[Plugins]
+kwin4_effect_shapecornersEnabled=true
+
+[Round-Corners]
+Size=16
+InactiveCornerRadius=16
+OutlineThickness=0
+InactiveOutlineThickness=0
+SecondOutlineThickness=0
+InactiveSecondOutlineThickness=0
+UseNativeDecorationShadows=true

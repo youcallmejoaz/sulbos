@@ -22,6 +22,12 @@ RUN --mount=type=cache,dst=/var/cache \
     cmake --build /build/updater -j"$(nproc)" && \
     DESTDIR=/out cmake --install /build/updater
 
+# KWin effect for rounded window corners on all four sides (spec 7.1, D-011), built against
+# the base's exact KWin. If it stops compiling on a new Plasma, the build fails and nothing ships.
+FROM ${BASE_IMAGE} AS effects
+COPY build_files/rounded-corners.sh /rounded-corners.sh
+RUN --mount=type=cache,dst=/var/cache /rounded-corners.sh
+
 # Base icon theme from a pinned commit, Apple look-alikes removed (spec 7.7, D-011)
 FROM ${BASE_IMAGE} AS icons
 COPY build_files/icons.sh /icons.sh
@@ -32,6 +38,7 @@ FROM ${BASE_IMAGE}
 
 COPY --from=components /out/usr /usr
 COPY --from=icons /out/usr /usr
+COPY --from=effects /out/usr /usr
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache \

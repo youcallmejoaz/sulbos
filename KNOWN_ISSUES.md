@@ -23,7 +23,7 @@ Written for Joel, in plain words. Each item says what it means for you and what 
 ## K-16 Phase 4 first pass: known gaps (branch only, not shipped)
 
 * Window buttons show their symbol only on the button under the pointer. macOS shows all three together. Aurorae has no shared hover state; revisit with Aurorae v2 or our own decoration.
-* Window bottom corners are square. The KDE Rounded Corners effect (D-011) is the planned fix.
+* Window bottom corners: the KDE Rounded Corners effect (D-011, v0.11.0) now rounds all four corners. Check in the VM that its shadow and the frame's shadow do not double up.
 * Windows can be resized from a 1 pixel edge only, or with Alt plus right drag. To fix before shipping.
 * The logo menu in the menu bar is Plasma's app launcher for now, not the short macOS-style menu in spec 7.2.
 * The SulbOS logo is a simple placeholder "S". Joel to decide on a final logo.

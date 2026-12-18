@@ -68,6 +68,7 @@ done
 leaks=$(find /usr/share/icons/MacTahoe \( -path '*/apps/*' -o -iname '*safari*' -o -iname 'start-here*' -o -iname '*apple[-.]*' \) | wc -l)
 [[ $leaks -eq 0 ]] && pass "no Apple look-alike icons in the base theme" || bad "Apple look-alike icons left: $leaks"
 grep -q '^Theme=SulbOS' /etc/xdg/kdeglobals && pass "default icon theme" || bad "default icon theme not set"
+find /usr/lib64/qt6/plugins/kwin/effects/plugins -name 'kwin4_effect_shapecorners.so' | grep -q . && pass "rounded corners effect built" || bad "rounded corners effect missing"
 grep -q '^LookAndFeelPackage=org.sulbos.desktop' /etc/xdg/kdeglobals && pass "default desktop layout (menu bar and Dock)" || bad "SulbOS layout not the default"
 [[ -f /usr/share/plasma/look-and-feel/org.sulbos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js ]] && pass "SulbOS layout package" || bad "SulbOS layout package missing"
 grep -q "^ColorScheme=SulbOSLight" /etc/xdg/kdeglobals && pass "default colour scheme" || bad "default colour scheme not set"
