@@ -11,11 +11,20 @@ Facts checked on 18 December 2026: the current version is Fedora KDE Plasma Desk
 * Charge the laptop to at least half, and keep the charger nearby.
 * Have your Wi-Fi name and password.
 * A USB stick of 8 GB or more that can be erased. Everything on it will be deleted.
-* A second USB stick (any size) for the SulbOS files and the report. Strongly recommended.
+* A second USB stick (any size) for the SulbOS files and the report. Optional: with only one stick, follow "If you have only one USB stick" below.
 * About 45 minutes, plus download time. The Fedora download uses 3.3 GB of data.
 * Your Claude login (for the preferred way in Part F).
 * If Windows on this laptop uses BitLocker encryption, save your recovery key first. Open https://aka.ms/myrecoverykey, sign in with your Microsoft account, and write down any key listed for this laptop. Starting from USB normally does not ask for it, but it is the safety net.
 * Optional, for more tests: wired headphones, an HDMI or USB-C cable with a monitor or TV, a pen if you own one, Bluetooth earbuds.
+
+## If you have only one USB stick
+
+Skip Part A and the steps that mention the second stick. Do Part B on Windows as written. After Part E (Wi-Fi) in the USB session:
+
+1. Open the browser in the USB session and go to https://github.com/youcallmejoaz/sulbos. You should see: the SulbOS project page.
+2. Click Code, then Download ZIP. You should see: the download finishes in the Downloads folder.
+3. Open Dolphin, go to Downloads, right-click the zip and choose Extract, Extract archive here. You should see: a folder named `sulbos-main`.
+4. Open that folder and continue with Part F from step 3. Everything you save there is lost at shutdown, so before you shut down, send `HARDWARE_REPORT.md` to Claude through claude.ai in the browser (Part G, step 7).
 
 ## Part A: Put the SulbOS files on the second USB stick (on Windows)
 
