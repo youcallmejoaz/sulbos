@@ -1,0 +1,82 @@
+---
+name: CI checks
+# Quality gates for every branch except main (spec section 12).
+# Builds and tests the image. Never pushes, publishes or signs anything.
+on:
+  push:
+    branches-ignore:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Static checks and unit tests
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Shell scripts (shellcheck)
+        run: |
+          mapfile -t files < <(git ls-files '*.sh' 'build_files/*' 'system_files/etc/greenboot/check/*')
+          printf '%s\n' "${files[@]}"
+          shellcheck -S style "${files[@]}"
+
+      - name: YAML, JSON and TOML
+        run: |
+          python3 -m pip install --quiet yamllint
+          yamllint -c .yamllint.yml .
+          for f in $(git ls-files '*.json'); do python3 -m json.tool "$f" >/dev/null && echo "ok $f"; done
+          for f in $(git ls-files '*.toml'); do python3 -c 'import sys,tomllib; tomllib.load(open(sys.argv[1],"rb"))' "$f" && echo "ok $f"; done
+
+      - name: Unit tests
+        run: |
+          for t in $(git ls-files 'tests/tools/test_*.sh'); do bash "$t"; done
+
+  image:
+    name: Build image, inspect and boot test
+    needs: static
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Install QEMU
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-system-x86 qemu-utils imagemagick
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Build image (gate 1, includes bootc container lint)
+        run: sudo podman build --pull=newer -t localhost/sulbos:ci -f Containerfile .
+
+      - name: Inspect image
+        run: sudo tests/image/inspect.sh localhost/sulbos:ci
+
+      - name: VM boot test (gate 4)
+        run: |
+          df -h /
+          sudo tests/vm/vm-boot-test.sh localhost/sulbos:ci "$PWD/vm-results"
+
+      - name: Upload VM results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: vm-results
+          path: vm-results/
+          if-no-files-found: ignore
+          retention-days: 14

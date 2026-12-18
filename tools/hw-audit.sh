@@ -1734,7 +1734,7 @@ offer_usb_copy() {
 		fi
 		mkdir -p -- "$t/sulbos-hw-audit-results" &&
 			cp -- "$OUT_DIR/$REPORT_NAME" "$t/sulbos-hw-audit-results/" &&
-			cp -r -- "$RAW_DIR" "$t/sulbos-hw-audit-results/" &&
+			cp -R -- "$RAW_DIR" "$t/sulbos-hw-audit-results/" &&
 			say "Copied to $t/sulbos-hw-audit-results"
 		if [[ -n $repo && $repo == "$t"* ]]; then
 			cp -- "$OUT_DIR/$REPORT_NAME" "$repo/$REPORT_NAME" && say "Also saved as $repo/$REPORT_NAME"

@@ -1,0 +1,5 @@
+# Test-only image for the VM boot test. Never published.
+# Adds an SSH server so CI can log in and check the running system.
+ARG SULBOS_IMAGE=localhost/sulbos:ci
+FROM ${SULBOS_IMAGE}
+RUN systemctl enable sshd.service

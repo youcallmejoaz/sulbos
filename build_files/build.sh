@@ -1,27 +1,38 @@
 #!/bin/bash
-
+# SulbOS image build script. Runs inside the Containerfile.
 set -ouex pipefail
 
-# Copy the contents of system_files/ of the git repo to /
+# Files that ship in the image (/etc and /usr)
 cp -avf "/ctx/system_files"/. /
 
-### Install packages
+### Automatic rollback (spec 6.4, DECISIONS.md D-008)
+# greenboot only. Not greenboot-default-health-checks: it adds a network check as a
+# required check, which would roll back a good update on a laptop without internet.
+dnf5 install -y greenboot
+rpm -ql greenboot | grep -E '\.(service|timer|target)$|/etc/greenboot|/usr/lib/greenboot' || true
 
-# Packages can be installed from any enabled yum repo on the image.
-# RPMfusion repos are available by default in ublue main images
-# List of rpmfusion packages can be found here:
-# https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
+### Brave, from Brave's official RPM repository (DECISIONS.md D-010, agreed by Joel 18 Dec 2026)
+# On Fedora Atomic /opt points to /var/opt, which is not part of the image.
+# Install, then move Brave into /usr/lib and link it back at boot (Universal Blue pattern).
+dnf5 config-manager addrepo --from-repofile=https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
+dnf5 install -y brave-browser
+mv /var/opt/brave.com /usr/lib/brave.com
+echo 'L /var/opt/brave.com - - - - /usr/lib/brave.com' > /usr/lib/tmpfiles.d/sulbos-brave.conf
+# The repository is only needed at build time. Updates come with the OS image.
+sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/brave-browser.repo
 
-# this installs a package from fedora repos
-dnf5 install -y tmux
+### One update path (spec 6.3, DECISIONS.md D-007)
+# Software Update (Phase 2) will be the only way the OS and apps update.
+# Masking works even if a unit is absent, and keeps a later base change from re-enabling it.
+for unit in \
+    rpm-ostreed-automatic.timer \
+    bootc-fetch-apply-updates.timer \
+    flatpak-system-update.timer \
+    uupd.timer \
+    ublue-update.timer; do
+    systemctl mask "${unit}"
+done
+systemctl --global mask flatpak-user-update.timer
 
-# Use a COPR Example:
-#
-# dnf5 -y copr enable ublue-os/staging
-# dnf5 -y install package
-# Disable COPRs so they don't end up enabled on the final image:
-# dnf5 -y copr disable ublue-os/staging
-
-#### Example for enabling a System Unit File
-
-systemctl enable podman.socket
+# Record what is enabled, for the CI log
+systemctl list-unit-files --type=timer --no-pager || true
