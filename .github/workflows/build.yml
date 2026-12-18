@@ -1,16 +1,9 @@
 ---
 name: Build container image
 on:
-  pull_request:
-    branches:
-      - main
-  schedule:
-    - cron: '05 10 * * *'  # 10:05am UTC everyday
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - '**/README.md'
+  # Automatic builds are switched off until Phase 1 sets up image signing and the
+  # quality gates (see DECISIONS.md and docs/SPEC.md section 12). Run by hand from
+  # the Actions tab only when Phase 1 says so.
   workflow_dispatch:
 
 env:

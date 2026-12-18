@@ -2,6 +2,9 @@
 name: Build disk images
 
 on:
+  # Automatic builds are switched off until Phase 1 sets up image signing and the
+  # quality gates (see DECISIONS.md and docs/SPEC.md section 12). Run by hand from
+  # the Actions tab only when Phase 1 says so.
   workflow_dispatch:
     inputs:
       upload-to-s3:
@@ -15,13 +18,6 @@ on:
         options:
           - amd64
           - arm64
-  pull_request:
-    branches:
-      - main
-    paths:
-      - './disk_config/disk.toml'
-      - './disk_config/iso.toml'
-      - './.github/workflows/build-disk.yml'
 
 env:
   IMAGE_NAME: ${{ github.event.repository.name }} # output of build.yml, keep in sync
