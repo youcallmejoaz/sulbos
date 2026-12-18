@@ -1,0 +1,4 @@
+# Default root filesystem for SulbOS installs: Btrfs, for the hourly snapshots of
+# files in spec 6.4. The installer still keeps /boot separate (KNOWN_ISSUES K-15).
+[install.filesystem.root]
+type = "btrfs"
