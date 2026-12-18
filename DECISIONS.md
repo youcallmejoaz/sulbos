@@ -235,3 +235,13 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Decision: install SulbOS on the Dell at Phase 3, as the spec orders, without waiting for the Mac look. The Phase 4 look and later phases reach the Dell through Software Update, with no reinstall.
 * Reason: it proves the update system on the real laptop before anything visual depends on it, and Windows stays on the PC either way (D-009).
 * Phase 3 still needs what the spec requires first: Phase 0 passed with Joel's agreement, Phase 2's exit (updates and both rollbacks proven in a VM), and his work-critical apps checked (spec section 10, `APPS_REPORT.md`).
+
+## D-031 Phase 4 building blocks: generated from the design tokens, original artwork
+
+* Status: Built on branch `phase4-prep` (18 Dec 2026), in test machines only (D-022). Not in the published image until after the plain install (D-030) and Joel's thumbs up on screenshots.
+* Design tokens: `design/tokens.json` is the single source (spec 7.1). Generators in `design/gen/` write the colour schemes, the window frame, the app icons and the wallpaper. CI fails if the committed files differ from what the tokens produce.
+* Window frame: KDE's stock Aurorae engine with our own SVG artwork (rounded top corners, soft gradient shadow, colored circle buttons on the left). Chosen over Klassy and other compiled decorations because Aurorae ships with KWin, so a Plasma update cannot break the build. Limits in `KNOWN_ISSUES.md` K-16.
+* Icons: our own app icons for the apps Joel sees first (Files, Settings, Store, Software Update, Mail, Calendar, Calculator, Terminal, Text Editor, Screenshot, Photos, Documents, Trash, the SulbOS logo), on top of the MacTahoe icon theme at a pinned commit. MacTahoe's app icons that copy Apple's (Finder, System Settings, App Store, Photos, Preview, Mail, Calculator, Calendar, Safari, the Apple logo, Apple devices) are deleted at build time (D-011, spec section 4).
+* Fonts: Inter for the interface, JetBrains Mono for code, from Fedora's packages.
+* Layout: our global theme `org.sulbos.desktop` sets a full-width menu bar on top and a floating Dock sized to its apps. System defaults are merged into Fedora's `/etc/xdg` files rather than replacing them.
+* Wallpaper: original liquid gradients, light and dark, drawn by `design/gen/wallpaper.py`.

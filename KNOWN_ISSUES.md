@@ -19,3 +19,12 @@ Written for Joel, in plain words. Each item says what it means for you and what 
 | K-13 | The Windows Hello face camera (IR camera) is not used. | If your Dell has the infrared camera, Linux sees it, but SulbOS will not offer face unlock at first. | Possible later extra, only if reliable. | Later |
 | K-14 | Your Dell takes only one internal drive at a time. | Dual boot means Windows and SulbOS share one SSD. A 128 or 256 GB SSD is tight for both. | A 512 GB or larger SSD is strongly recommended if you keep Windows. | Phase 3 |
 | K-15 | Updates need a separate /boot partition when the system disk uses Btrfs. | Found in CI on 18 Dec 2026: with /boot inside a Btrfs root, a downloaded update was silently dropped at restart ("Remounting /boot read-write: Invalid argument"). You would have seen no error, just no update. | The Phase 3 install layout always has a separate /boot (ext4), like Fedora's installer makes. CI tests updates on exactly that layout. | Handled in CI, check again in Phase 3 |
+
+## K-16 Phase 4 first pass: known gaps (branch only, not shipped)
+
+* Window buttons show their symbol only on the button under the pointer. macOS shows all three together. Aurorae has no shared hover state; revisit with Aurorae v2 or our own decoration.
+* Window bottom corners are square. The KDE Rounded Corners effect (D-011) is the planned fix.
+* Windows can be resized from a 1 pixel edge only, or with Alt plus right drag. To fix before shipping.
+* The logo menu in the menu bar is Plasma's app launcher for now, not the short macOS-style menu in spec 7.2.
+* The SulbOS logo is a simple placeholder "S". Joel to decide on a final logo.
+* Only the common app icons were checked by eye for Apple look-alikes. A full visual audit of the about 1,400 MacTahoe app icons is owed before Phase 4 ships.
