@@ -1,0 +1,145 @@
+#!/bin/bash
+# SulbOS update helper (spec 6.3, DECISIONS.md D-007 and D-023).
+# The only privileged part of Software Update. Accepts fixed verbs only:
+#   status | check | download | apply-now | apply-at-restart | rollback | channel stable|testing
+# Writes results as JSON to /run/sulbos-update/state.json for the panel to read.
+# Every download is checked for SulbOS's signature before bootc may stage it.
+set -euo pipefail
+
+state_dir=/run/sulbos-update
+state=$state_dir/state.json
+# Defaults; /etc/sulbos/update.conf may override them (root-owned).
+ISSUER="https://token.actions.githubusercontent.com"
+IDENTITY="https://github.com/youcallmejoaz/sulbos/.github/workflows/build.yml@refs/heads/main"
+REQUIRE_SIGNATURE=yes
+if [[ -r /etc/sulbos/update.conf ]]; then
+	# shellcheck source=/dev/null
+	. /etc/sulbos/update.conf
+fi
+mkdir -p "$state_dir"
+chmod 0755 "$state_dir"
+
+log() { echo "sulbos-update: $*" >&2; }
+
+write_state() { # json
+	local tmp
+	tmp=$(mktemp -p "$state_dir")
+	printf '%s\n' "$1" >"$tmp"
+	chmod 0644 "$tmp"
+	mv -f "$tmp" "$state"
+}
+
+host_json() { bootc status --format json 2>/dev/null; }
+
+booted_ref() {
+	host_json | jq -r '.spec.image.image // empty'
+}
+
+# Digest the registry offers for the booted image reference right now.
+remote_digest() {
+	local ref
+	ref=$(booted_ref)
+	[[ -n $ref ]] || return 1
+	skopeo inspect --no-tags --format '{{.Digest}}' "docker://${ref}"
+}
+
+verify_signature() { # image@digest
+	if [[ $REQUIRE_SIGNATURE == no ]]; then
+		log "signature check switched off in /etc/sulbos/update.conf (test machines only)"
+		return 0
+	fi
+	if ! command -v cosign >/dev/null; then
+		log "cosign missing, refusing to continue"
+		return 1
+	fi
+	cosign verify --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" "$1" >/dev/null 2>&1 ||
+		cosign verify --new-bundle-format=false --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" "$1" >/dev/null 2>&1
+}
+
+metered() {
+	# NetworkManager reports "yes" or "guess-yes" for metered connections.
+	local m
+	m=$(busctl get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager \
+		org.freedesktop.NetworkManager Metered 2>/dev/null | awk '{print $2}') || m=0
+	# NM_METERED_YES=1, NM_METERED_GUESS_YES=3
+	[[ $m == 1 || $m == 3 ]]
+}
+
+cmd_status() {
+	local j
+	j=$(host_json)
+	write_state "$(jq -n --argjson h "$j" --arg metered "$(metered && echo yes || echo no)" '{
+		verb: "status",
+		booted: {version: $h.status.booted.image.version, digest: $h.status.booted.image.imageDigest, ref: $h.spec.image.image},
+		staged: (if $h.status.staged then {version: $h.status.staged.image.version, digest: $h.status.staged.image.imageDigest, downloadOnly: $h.status.staged.downloadOnly} else null end),
+		rollback: (if $h.status.rollback then {version: $h.status.rollback.image.version, digest: $h.status.rollback.image.imageDigest} else null end),
+		metered: ($metered == "yes")
+	}')"
+}
+
+cmd_check() {
+	local out available=false
+	out=$(bootc upgrade --check 2>&1) || { write_state "$(jq -n --arg e "$out" '{verb:"check", ok:false, error:$e}')"; return 1; }
+	if grep -qi 'Update available' <<<"$out"; then available=true; fi
+	write_state "$(jq -n --arg o "$out" --argjson a "$available" '{verb:"check", ok:true, available:$a, details:$o}')"
+}
+
+cmd_download() {
+	local ref digest staged
+	ref=$(booted_ref)
+	digest=$(remote_digest) || { write_state '{"verb":"download","ok":false,"error":"cannot reach the update server"}'; return 1; }
+	if ! verify_signature "${ref%:*}@${digest}"; then
+		write_state "$(jq -n --arg d "$digest" '{verb:"download", ok:false, error:"update is not signed by SulbOS, refused", digest:$d}')"
+		return 1
+	fi
+	bootc upgrade --download-only
+	staged=$(host_json | jq -r '.status.staged.image.imageDigest // empty')
+	if [[ $staged != "$digest" ]]; then
+		# The registry changed between the check and the download. Drop it, try again later.
+		log "staged digest $staged does not match verified $digest, discarding"
+		rpm-ostree cleanup --pending >/dev/null 2>&1 || true
+		write_state '{"verb":"download","ok":false,"error":"update changed during download, try again"}'
+		return 1
+	fi
+	write_state "$(jq -n --arg d "$digest" '{verb:"download", ok:true, digest:$d}')"
+}
+
+cmd_apply_now() {
+	write_state '{"verb":"apply-now","ok":true}'
+	bootc upgrade --from-downloaded --apply
+}
+
+cmd_apply_at_restart() {
+	bootc upgrade --from-downloaded
+	write_state '{"verb":"apply-at-restart","ok":true}'
+}
+
+cmd_rollback() {
+	bootc rollback
+	write_state '{"verb":"rollback","ok":true,"restart_needed":true}'
+}
+
+cmd_channel() { # stable|testing
+	local want=$1 ref base
+	[[ $want == stable || $want == testing ]] || { log "unknown channel"; return 2; }
+	ref=$(booted_ref)
+	base=${ref%:*}
+	bootc switch --mutate-in-place --transport registry "${base}:${want}"
+	write_state "$(jq -n --arg c "$want" '{verb:"channel", ok:true, channel:$c}')"
+}
+
+verb=${1:-}
+case $verb in
+status) cmd_status ;;
+check) cmd_check ;;
+download) cmd_download ;;
+apply-now) cmd_apply_now ;;
+apply-at-restart) cmd_apply_at_restart ;;
+rollback) cmd_rollback ;;
+channel-stable) cmd_channel stable ;;
+channel-testing) cmd_channel testing ;;
+*)
+	log "usage: sulbos-update-helper status|check|download|apply-now|apply-at-restart|rollback|channel-stable|channel-testing"
+	exit 2
+	;;
+esac

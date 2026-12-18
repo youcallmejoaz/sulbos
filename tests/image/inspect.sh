@@ -48,6 +48,13 @@ done
 echo "-- greenboot-healthcheck.service (for review):"
 systemctl cat greenboot-healthcheck.service 2>/dev/null | grep -E '^(After|Before|Wants|Requires|WantedBy|RequiredBy|ExecStart)=' || true
 
+echo "== Software Update helper (spec 6.3) =="
+[[ -x /usr/libexec/sulbos-update-helper ]] && pass "update helper installed" || bad "update helper missing"
+for t in cosign skopeo jq; do command -v "$t" >/dev/null && pass "$t present" || bad "$t missing"; done
+[[ $(systemctl is-enabled sulbos-update-check.timer 2>/dev/null) == enabled ]] && pass "update check timer enabled" || bad "update check timer not enabled"
+[[ -f /usr/share/polkit-1/rules.d/50-sulbos-update.rules ]] && pass "update permissions rule present" || bad "update permissions rule missing"
+grep -q '^REQUIRE_SIGNATURE=yes' /etc/sulbos/update.conf && pass "signature required for updates" || bad "signature not required for updates"
+
 echo "== Dell Latitude 3390 2-in-1 needs (docs/RESEARCH_NOTES.md R-10) =="
 ls -d /usr/lib/firmware/ath10k/QCA6174* >/dev/null 2>&1 && pass "Qualcomm QCA6174 Wi-Fi firmware" || bad "Qualcomm QCA6174 Wi-Fi firmware missing"
 ls /usr/lib/firmware/iwlwifi-8265* >/dev/null 2>&1 && pass "Intel 8265 Wi-Fi firmware (other 3390 option)" || echo "NOTE Intel 8265 Wi-Fi firmware not found"

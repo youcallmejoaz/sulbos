@@ -1,0 +1,8 @@
+[Unit]
+Description=SulbOS: check for updates (metadata only, never downloads the OS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sulbos-update-helper check

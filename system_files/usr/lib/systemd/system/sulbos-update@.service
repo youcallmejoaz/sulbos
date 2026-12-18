@@ -1,0 +1,9 @@
+[Unit]
+Description=SulbOS Software Update helper (%i)
+Documentation=file:///usr/share/doc/sulbos
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sulbos-update-helper %i

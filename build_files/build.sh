@@ -29,6 +29,10 @@ sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/brave-browser.repo
 rpm -qa | grep -iE 'libva|media-driver|mesa-va' || true
 dnf5 install -y intel-media-driver || dnf5 install -y libva-intel-media-driver
 
+### Software Update helper (spec 6.3, D-023): signature checks and JSON output
+dnf5 install -y cosign skopeo jq
+systemctl enable sulbos-update-check.timer
+
 ### One update path (spec 6.3, DECISIONS.md D-007)
 # Software Update (Phase 2) will be the only way the OS and apps update.
 # Masking works even if a unit is absent, and keeps a later base change from re-enabling it.

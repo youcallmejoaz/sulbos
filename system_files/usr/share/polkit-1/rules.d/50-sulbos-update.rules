@@ -1,0 +1,33 @@
+// SulbOS Software Update permissions (spec 6.3).
+// Checking and reading status never asks for a password. Downloading asks nothing
+// for an administrator in the active session. Installing, restoring the previous
+// version and changing channel ask for the password, like macOS.
+polkit.addRule(function (action, subject) {
+    if (action.id !== "org.freedesktop.systemd1.manage-units") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    var unit = action.lookup("unit");
+    var verb = action.lookup("verb");
+    if (!unit || unit.indexOf("sulbos-update@") !== 0 || verb !== "start") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (!subject.local || !subject.active) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (unit === "sulbos-update@status.service" || unit === "sulbos-update@check.service") {
+        return polkit.Result.YES;
+    }
+    if (!subject.isInGroup("wheel")) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (unit === "sulbos-update@download.service") {
+        return polkit.Result.YES;
+    }
+    var asks = ["apply-now", "apply-at-restart", "rollback", "channel-stable", "channel-testing"];
+    for (var i = 0; i < asks.length; i++) {
+        if (unit === "sulbos-update@" + asks[i] + ".service") {
+            return polkit.Result.AUTH_ADMIN_KEEP;
+        }
+    }
+    return polkit.Result.NOT_HANDLED;
+});

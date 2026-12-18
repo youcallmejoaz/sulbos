@@ -101,9 +101,16 @@ wait_up 600 || { echo "FAIL version 1 did not boot"; tail -n 60 "$out/update-ser
 ssh_vm 'systemctl is-system-running --wait' >/dev/null 2>&1 || true
 expect_version 1 "installed version boots"
 
-log "Update to version 2"
+helper() { # verb: run it the way Software Update does, print its JSON result
+	ssh_vm "systemctl start sulbos-update@$1.service; cat /run/sulbos-update/state.json" || true
+}
+
+log "Update to version 2 through the Software Update helper"
 build_push 2 0
-ssh_vm 'bootc upgrade' | tail -n 5
+helper check
+helper download | tee "$work/dl.json"
+if grep -q '"ok": true' "$work/dl.json"; then echo "PASS helper downloaded the update"; else echo "FAIL helper download"; fail=1; fi
+helper apply-at-restart
 ssh_vm 'bootc status 2>&1 | head -n 30' || true
 restart_vm
 expect_version 2 "update applied after restart"
@@ -115,14 +122,15 @@ else
 	fail=1
 fi
 
-log "Restore previous version (bootc rollback)"
-ssh_vm 'bootc rollback' | tail -n 5
+log "Restore previous version (helper rollback)"
+helper rollback
 restart_vm
 expect_version 1 "rollback restored the previous version"
 
 log "Update to a deliberately broken version 3"
 build_push 3 1
-ssh_vm 'bootc upgrade' | tail -n 5
+helper download >/dev/null
+helper apply-at-restart >/dev/null
 before_boots=$(ssh_vm 'journalctl --list-boots --no-pager | wc -l' || echo 0)
 ssh_vm 'systemctl reboot' 2>/dev/null || true
 # greenboot tries the broken version up to GREENBOOT_MAX_BOOT_ATTEMPTS times, then falls back.
