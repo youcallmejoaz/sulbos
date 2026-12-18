@@ -1,0 +1,14 @@
+# Test-only images for the update and rollback test (spec section 12, gate 6). Never published.
+# VERSION 1 and 2 are good images. BROKEN=1 adds a required health check that always fails,
+# so greenboot must roll the PC back by itself.
+ARG FROM_IMAGE=localhost/sulbos:ci
+FROM ${FROM_IMAGE}
+ARG VERSION=1
+ARG BROKEN=0
+COPY ci-registry.conf /etc/containers/registries.conf.d/50-sulbos-ci.conf
+RUN systemctl enable sshd.service && \
+    mkdir -p /usr/share/sulbos-ci && echo "${VERSION}" > /usr/share/sulbos-ci/version && \
+    if [ "${BROKEN}" = 1 ]; then \
+      printf '#!/bin/bash\necho "CI: deliberately broken image"\nexit 1\n' > /usr/lib/greenboot/check/required.d/99-ci-broken.sh && \
+      chmod +x /usr/lib/greenboot/check/required.d/99-ci-broken.sh; \
+    fi

@@ -93,6 +93,8 @@ ssh_vm 'systemctl list-units "greenboot*" --all --no-pager' | tee "$out/greenboo
 ssh_vm 'bootc status 2>&1 || rpm-ostree status 2>&1' >"$out/bootc-status.txt" || true
 ssh_vm 'journalctl -b -p err --no-pager' >"$out/journal-errors.txt" 2>&1 || true
 ssh_vm 'journalctl -b --no-pager' >"$out/journal.txt" 2>&1 || true
+echo "-- journal errors this boot: $(grep -vc '^--' "$out/journal-errors.txt" || true) lines, grouped by program:"
+grep -v '^--' "$out/journal-errors.txt" | awk '{print $5}' | sed 's/\[.*//; s/:$//' | sort | uniq -c | sort -rn | head -n 25 || true
 
 log "Screenshot of the login screen"
 sleep 20

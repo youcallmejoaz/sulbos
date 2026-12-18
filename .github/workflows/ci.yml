@@ -44,7 +44,7 @@ jobs:
     name: Build image, inspect and boot test
     needs: static
     runs-on: ubuntu-26.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
@@ -74,6 +74,9 @@ jobs:
         run: |
           df -h /
           sudo tests/vm/vm-boot-test.sh localhost/sulbos:ci "$PWD/vm-results"
+
+      - name: Update and rollback test (gate 6)
+        run: sudo tests/vm/update-rollback-test.sh localhost/sulbos:ci "$PWD/vm-results"
 
       - name: Make VM results readable
         if: always()

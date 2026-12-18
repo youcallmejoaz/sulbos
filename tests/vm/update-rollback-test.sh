@@ -1,0 +1,153 @@
+#!/bin/bash
+# Update and rollback test (spec section 12, gate 6). Runs in CI as root, with KVM.
+# 1. Install version 1 from a local registry and boot it.
+# 2. Update to version 2, restart, check.
+# 3. Roll back with "bootc rollback" (what Restore Previous Version will run), restart, check version 1.
+# 4. Update to a deliberately broken version 3, restart, and check that greenboot
+#    rolls back by itself to a working version.
+# Usage: sudo tests/vm/update-rollback-test.sh IMAGE OUTDIR
+set -euo pipefail
+
+image=${1:?usage: update-rollback-test.sh IMAGE OUTDIR}
+out=${2:?usage: update-rollback-test.sh IMAGE OUTDIR}
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+reg_host=localhost:5000
+vm_ref=10.0.2.2:5000/sulbos:ci
+ssh_port=2223
+mkdir -p "$out"
+work=$(mktemp -d -p "$PWD" updtest.XXXXXX)
+
+log() { printf '\n== %s ==\n' "$*"; }
+
+cleanup() {
+	if [[ -f $work/qemu.pid ]]; then kill "$(cat "$work/qemu.pid")" 2>/dev/null || true; fi
+	podman rm -f sulbos-ci-registry >/dev/null 2>&1 || true
+	rm -rf "$work"
+}
+trap cleanup EXIT
+
+build_push() { # version broken
+	podman build -q --build-arg "FROM_IMAGE=${image}" --build-arg "VERSION=$1" --build-arg "BROKEN=$2" \
+		-t "localhost/sulbos-update:v$1" -f "$here/Containerfile.update" "$here"
+	podman push -q --tls-verify=false "localhost/sulbos-update:v$1" "docker://${reg_host}/sulbos:ci"
+}
+
+ssh_vm() {
+	ssh -q -i "$work/id" -p "$ssh_port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+		-o ConnectTimeout=5 -o BatchMode=yes root@127.0.0.1 "$@"
+}
+
+wait_up() { # seconds
+	local i
+	for ((i = 0; i < $1; i += 5)); do
+		if ssh_vm true 2>/dev/null; then return 0; fi
+		sleep 5
+	done
+	return 1
+}
+
+boot_id() { ssh_vm 'cat /proc/sys/kernel/random/boot_id' 2>/dev/null || echo none; }
+
+restart_vm() {
+	local before
+	before=$(boot_id)
+	ssh_vm 'systemctl reboot' 2>/dev/null || true
+	for _ in $(seq 1 120); do
+		sleep 5
+		if ssh_vm true 2>/dev/null && [[ $(boot_id) != "$before" ]]; then
+			ssh_vm 'systemctl is-system-running --wait' >/dev/null 2>&1 || true
+			return 0
+		fi
+	done
+	echo "FAIL VM did not come back after restart"
+	tail -n 60 "$out/update-serial.log" || true
+	exit 1
+}
+
+version() { ssh_vm 'cat /usr/share/sulbos-ci/version' 2>/dev/null || echo unknown; }
+
+fail=0
+expect_version() { # want label
+	local got
+	got=$(version)
+	if [[ $got == "$1" ]]; then echo "PASS $2 (version $got)"; else echo "FAIL $2 (version $got, wanted $1)"; fail=1; fi
+}
+
+log "Local registry"
+podman run -d --rm --name sulbos-ci-registry -p 5000:5000 docker.io/library/registry:2 >/dev/null
+sleep 3
+
+log "Version 1: build, push, install"
+build_push 1 0
+ssh-keygen -q -t ed25519 -N '' -f "$work/id"
+truncate -s 30G "$work/disk.raw"
+podman run --rm --privileged --pid=host --security-opt label=type:unconfined_t \
+	-v /dev:/dev -v /var/lib/containers:/var/lib/containers -v "$work:/output" \
+	localhost/sulbos-update:v1 \
+	bootc install to-disk --via-loopback --generic-image --filesystem btrfs \
+	--target-imgref "$vm_ref" \
+	--root-ssh-authorized-keys /output/id.pub /output/disk.raw
+
+qemu-system-x86_64 \
+	-enable-kvm -cpu host -smp 4 -m 6144 \
+	-drive "file=$work/disk.raw,if=virtio,format=raw" \
+	-netdev "user,id=n0,hostfwd=tcp:127.0.0.1:${ssh_port}-:22" -device virtio-net-pci,netdev=n0 \
+	-vga virtio -display none \
+	-serial "file:$out/update-serial.log" \
+	-pidfile "$work/qemu.pid" -daemonize
+
+wait_up 600 || { echo "FAIL version 1 did not boot"; tail -n 60 "$out/update-serial.log"; exit 1; }
+ssh_vm 'systemctl is-system-running --wait' >/dev/null 2>&1 || true
+expect_version 1 "installed version boots"
+
+log "Update to version 2"
+build_push 2 0
+ssh_vm 'bootc upgrade' | tail -n 5
+restart_vm
+expect_version 2 "update applied after restart"
+if ssh_vm 'systemctl is-active display-manager.service' >/dev/null; then
+	echo "PASS desktop up after update"
+else
+	echo "FAIL desktop not up after update"
+	fail=1
+fi
+
+log "Restore previous version (bootc rollback)"
+ssh_vm 'bootc rollback' | tail -n 5
+restart_vm
+expect_version 1 "rollback restored the previous version"
+
+log "Update to a deliberately broken version 3"
+build_push 3 1
+ssh_vm 'bootc upgrade' | tail -n 5
+before_boots=$(ssh_vm 'journalctl --list-boots --no-pager | wc -l' || echo 0)
+ssh_vm 'systemctl reboot' 2>/dev/null || true
+# greenboot tries the broken version up to GREENBOOT_MAX_BOOT_ATTEMPTS times, then falls back.
+recovered=0
+seen_broken=0
+for _ in $(seq 1 240); do
+	sleep 5
+	v=$(version)
+	[[ $v == 3 ]] && seen_broken=1
+	if [[ $v == 1 && $seen_broken == 1 ]]; then
+		ssh_vm 'systemctl is-system-running --wait' >/dev/null 2>&1 || true
+		recovered=1
+		break
+	fi
+done
+after_boots=$(ssh_vm 'journalctl --list-boots --no-pager | wc -l' || echo 0)
+echo "boots before: $before_boots, after: $after_boots, broken version seen: $seen_broken"
+if ((recovered)); then
+	echo "PASS greenboot rolled the broken update back by itself"
+else
+	echo "FAIL no automatic rollback from the broken version (now: $(version))"
+	fail=1
+fi
+
+log "Records for review"
+ssh_vm 'bootc status' >"$out/update-bootc-status.txt" 2>&1 || true
+ssh_vm 'journalctl --no-pager -o short-iso -u greenboot-healthcheck.service -u greenboot-set-rollback-trigger.service' >"$out/update-greenboot.txt" 2>&1 || true
+ssh_vm 'journalctl --list-boots --no-pager' >"$out/update-boots.txt" 2>&1 || true
+
+if ((fail)); then echo "Update and rollback test: FAIL"; exit 1; fi
+echo "Update and rollback test: PASS"
