@@ -27,5 +27,6 @@ Written for Joel, in plain words. Each item says what it means for you and what 
 * Windows can be resized from a 1 pixel edge only, or with Alt plus right drag. To fix before shipping.
 * The logo menu in the menu bar is Plasma's app launcher for now, not the short macOS-style menu in spec 7.2.
 * The SulbOS logo is a simple placeholder "S". Joel to decide on a final logo.
+* The first-boot setup wizard (Fedora 45's Plasma Setup, which creates the user account after install) still says "Welcome to Plasma Desktop" and "Powered by Fedora Remix". Restyle it as SulbOS before Phase 4 ships.
 * Folder and file-type icons still need a second look at 100 and 200 percent scale in the VM.
 * Icon audit, 18 Dec 2026: all 1,382 MacTahoe app icons and its settings, category and device pictures were checked by eye on contact sheets. App icons and device pictures are dropped entirely (too many Apple copies); three settings tiles are dropped by name. Folder, file-type, action and status icons are kept. Apps other than the ones SulbOS draws itself show their own icons until the automatic squircle icon service (spec 7.7) is built.
