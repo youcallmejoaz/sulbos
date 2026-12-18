@@ -103,6 +103,9 @@ ssh_vm 'systemctl list-units "greenboot*" --all --no-pager' | tee "$out/greenboo
 ssh_vm 'bootc status 2>&1 || rpm-ostree status 2>&1' >"$out/bootc-status.txt" || true
 ssh_vm 'journalctl -b -p err --no-pager' >"$out/journal-errors.txt" 2>&1 || true
 ssh_vm 'journalctl -b --no-pager' >"$out/journal.txt" 2>&1 || true
+echo "-- login manager files (for the test autologin setup):"
+# shellcheck disable=SC2016 # expands inside the VM, on purpose
+ssh_vm 'systemctl cat display-manager.service 2>/dev/null | grep -E "^(# /|ExecStart)"; rpm -qf "$(readlink -f /etc/systemd/system/display-manager.service)" 2>/dev/null; for p in $(rpm -qa | grep -iE "plasma-?login|kde-settings-plasmalogin"); do echo "[$p]"; rpm -ql "$p" | grep -E "/etc/|\.conf|/usr/lib/plasmalogin|/usr/share/plasmalogin" | head -n 30; done; for f in /etc/plasmalogin.conf /usr/lib/plasmalogin.conf.d/* /etc/plasmalogin.conf.d/*; do [ -f "$f" ] && { echo "== $f"; head -n 40 "$f"; }; done' 2>&1 | head -n 120 || true
 echo "-- journal errors this boot: $(grep -vc '^--' "$out/journal-errors.txt" || true) lines, grouped by program:"
 grep -v '^--' "$out/journal-errors.txt" | awk '{print $5}' | sed 's/\[.*//; s/:$//' | sort | uniq -c | sort -rn | head -n 25 || true
 
