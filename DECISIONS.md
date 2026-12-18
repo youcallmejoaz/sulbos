@@ -218,5 +218,5 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 
 * Status: Joel's standing rule, 18 Dec 2026.
 * Rule: match current macOS (macOS 26 Tahoe, Liquid Glass): a fully transparent menu bar, a glass Dock, glass panels, controls and widgets, rounded modern shapes. Never copy older macOS looks. Joel specifically disliked the solid black top bar in his old Macify build.
-* Notch: macOS's notch exists only because MacBooks have a camera cutout. Joel's Dell has none, so SulbOS does not draw a fake notch by default (it would only hide menu bar space). It can be an optional switch, off by default, if Joel asks for it.
+* Notch: none, not even as an option (Joel, 18 Dec 2026). His Dell has no camera cutout, and a fake notch would only hide menu bar space.
 * Joel's description of opening a MacBook (wallpaper turning soft and translucent, round user pictures moving smoothly when switching users) is a reference for the feel of the lock screen and login, not a fixed requirement. D-026 still sets the bar.
