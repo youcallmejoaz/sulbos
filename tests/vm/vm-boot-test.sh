@@ -1,6 +1,6 @@
 #!/bin/bash
 # VM boot test (spec section 12, gate 4). Runs in CI as root, with KVM.
-# Builds a test-only disk from the SulbOS image, boots it in QEMU, logs in over SSH
+# Installs the SulbOS image to a test disk with bootc, boots it in QEMU, logs in over SSH
 # and checks that the desktop and our health checks come up.
 # Usage: sudo tests/vm/vm-boot-test.sh IMAGE OUTDIR
 set -euo pipefail
@@ -8,7 +8,6 @@ set -euo pipefail
 image=${1:?usage: vm-boot-test.sh IMAGE OUTDIR}
 out=${2:?usage: vm-boot-test.sh IMAGE OUTDIR}
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-bib_image=${BIB_IMAGE:-quay.io/centos-bootc/bootc-image-builder:latest}
 test_image=localhost/sulbos-vmtest:ci
 ssh_port=2222
 mkdir -p "$out"
@@ -19,36 +18,23 @@ log() { printf '\n== %s ==\n' "$*"; }
 log "Test image (adds sshd, never published)"
 podman build --build-arg "SULBOS_IMAGE=${image}" -t "$test_image" -f "$here/Containerfile.test" "$here"
 
-log "Disk config with a throwaway test user"
+log "Install to a disk file with the image's own bootc (like a real install)"
 ssh-keygen -q -t ed25519 -N '' -f "$work/id"
-cat >"$work/config.toml" <<TOML
-[[customizations.user]]
-name = "sulbostest"
-key = "$(cat "$work/id.pub")"
-groups = ["wheel"]
-
-[[customizations.filesystem]]
-mountpoint = "/"
-minsize = "20 GiB"
-TOML
-
-log "Build qcow2 with bootc-image-builder"
-mkdir -p "$work/output"
-podman run --rm --privileged --pull=newer --net=host \
+truncate -s 30G "$work/disk.raw"
+podman run --rm --privileged --pid=host \
 	--security-opt label=type:unconfined_t \
-	-v "$work/config.toml:/config.toml:ro" \
-	-v "$work/output:/output" \
-	-v /var/lib/containers/storage:/var/lib/containers/storage \
-	"$bib_image" --type qcow2 --rootfs btrfs --use-librepo=True "$test_image"
-disk=$(find "$work/output" -name '*.qcow2' | head -n1)
-[[ -n $disk ]] || { echo "FAIL no qcow2 produced"; exit 1; }
+	-v /dev:/dev -v /var/lib/containers:/var/lib/containers -v "$work:/output" \
+	"$test_image" \
+	bootc install to-disk --via-loopback --generic-image --filesystem btrfs \
+	--root-ssh-authorized-keys /output/id.pub /output/disk.raw
+disk=$work/disk.raw
 # The test image is no longer needed; free space for the VM.
 podman rmi -f "$test_image" >/dev/null 2>&1 || true
 
 log "Boot in QEMU"
 qemu-system-x86_64 \
 	-enable-kvm -cpu host -smp 4 -m 6144 \
-	-drive "file=$disk,if=virtio,format=qcow2" \
+	-drive "file=$disk,if=virtio,format=raw" \
 	-netdev "user,id=n0,hostfwd=tcp:127.0.0.1:${ssh_port}-:22" -device virtio-net-pci,netdev=n0 \
 	-vga virtio -display none \
 	-serial "file:$out/serial.log" \
@@ -63,7 +49,7 @@ trap cleanup EXIT
 
 ssh_vm() {
 	ssh -q -i "$work/id" -p "$ssh_port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-		-o ConnectTimeout=5 -o BatchMode=yes sulbostest@127.0.0.1 "$@"
+		-o ConnectTimeout=5 -o BatchMode=yes root@127.0.0.1 "$@"
 }
 
 log "Wait for SSH (up to 10 minutes)"
@@ -76,7 +62,6 @@ echo "PASS VM is up"
 
 log "Wait for boot to finish"
 ssh_vm 'systemctl is-system-running --wait' || true
-ssh_vm 'sudo -n true' 2>/dev/null || echo "NOTE no passwordless sudo for the test user, using unprivileged checks"
 
 fail=0
 check() { # check "label" command...

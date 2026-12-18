@@ -65,7 +65,10 @@ jobs:
         run: sudo podman build --pull=newer -t localhost/sulbos:ci -f Containerfile .
 
       - name: Inspect image
-        run: sudo tests/image/inspect.sh localhost/sulbos:ci
+        run: |
+          set -o pipefail
+          sudo tests/image/inspect.sh localhost/sulbos:ci | tee inspect.log
+          grep -q "INSPECT DONE" inspect.log
 
       - name: VM boot test (gate 4)
         run: |
