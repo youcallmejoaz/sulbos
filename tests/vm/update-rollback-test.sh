@@ -78,6 +78,9 @@ import socket, sys, time
 s = socket.socket(socket.AF_UNIX)
 s.connect(sys.argv[1])
 time.sleep(0.5)
+# Wake the screen first: Plasma turns the display off when idle.
+s.sendall(b"sendkey shift\n")
+time.sleep(3)
 s.sendall(("screendump %s\n" % sys.argv[2]).encode())
 time.sleep(3)
 s.close()
@@ -94,6 +97,14 @@ PY
 version() { ssh_vm 'cat /usr/share/sulbos-ci/version' 2>/dev/null || echo unknown; }
 
 fail=0
+ui_fail=0 # screenshot checks (gate 5) are reported separately so gate 6 still runs to the end
+
+ui_diag() { # why the test user's desktop is missing
+	echo "-- diagnostics: desktop session"
+	# shellcheck disable=SC2016 # runs inside the VM
+	ssh_vm 'id sulbostest; echo; systemctl status display-manager.service plasmalogin.service ci-testuser.service --no-pager 2>&1 | head -n 60; echo; loginctl list-sessions --no-pager; for s in $(loginctl list-sessions --no-legend | cut -c1-8); do loginctl show-session "$s" -p Name -p Type -p Class -p State -p Seat 2>/dev/null; echo; done; ls -l /dev/dri 2>&1; echo; grep -rs . /etc/plasmalogin.conf /etc/plasmalogin.conf.d/ /usr/lib/plasmalogin.conf.d/ 2>/dev/null | head -n 40; echo; ls /usr/share/wayland-sessions/; echo; ps -eo user,pid,args | grep -iE "kwin|plasma|login|greeter" | grep -v grep; echo "-- login manager journal"; journalctl -b -u plasmalogin.service -u display-manager.service --no-pager 2>&1 | tail -n 60; echo "-- desktop errors"; journalctl -b --no-pager 2>&1 | grep -iE "kwin|plasma|autologin|pam_|drm|virtio_gpu|coredump" | tail -n 60' 2>&1 || true
+}
+
 expect_version() { # want label
 	local got
 	got=$(version)
@@ -135,13 +146,13 @@ for _ in $(seq 1 60); do
 	ssh_vm 'pgrep -u sulbostest -x plasmashell >/dev/null' && break
 	sleep 5
 done
-if ssh_vm 'pgrep -u sulbostest -x plasmashell >/dev/null'; then echo "PASS test user reached the Plasma desktop"; else echo "FAIL Plasma desktop did not start for the test user"; fail=1; fi
+if ssh_vm 'pgrep -u sulbostest -x plasmashell >/dev/null'; then echo "PASS test user reached the Plasma desktop"; else echo "FAIL Plasma desktop did not start for the test user"; ui_fail=1; ui_diag; fi
 sleep 20
 screenshot desktop
 ssh_vm 'systemd-run --machine=sulbostest@.host --user --unit=ci-kcm --collect kcmshell6 kcm_sulbos_update' || true
 sleep 20
 screenshot software-update
-if ssh_vm 'pgrep -u sulbostest -f "kcmshell6 kcm_sulbos_update" >/dev/null'; then echo "PASS Software Update page opens"; else echo "FAIL Software Update page did not stay open"; fail=1; fi
+if ssh_vm 'pgrep -u sulbostest -f "kcmshell6 kcm_sulbos_update" >/dev/null'; then echo "PASS Software Update page opens"; else echo "FAIL Software Update page did not stay open"; ui_fail=1; fi
 ssh_vm 'journalctl --user -M sulbostest@.host -u ci-kcm --no-pager 2>/dev/null | tail -n 30' || true
 ssh_vm 'systemctl --user -M sulbostest@.host stop ci-kcm' >/dev/null 2>&1 || true
 helper download | tee "$work/dl.json"
@@ -196,5 +207,6 @@ ssh_vm 'bootc status' >"$out/update-bootc-status.txt" 2>&1 || true
 ssh_vm 'journalctl --no-pager -o short-iso -u greenboot-healthcheck.service -u greenboot-set-rollback-trigger.service' >"$out/update-greenboot.txt" 2>&1 || true
 ssh_vm 'journalctl --list-boots --no-pager' >"$out/update-boots.txt" 2>&1 || true
 
-if ((fail)); then echo "Update and rollback test: FAIL"; exit 1; fi
+if ((ui_fail)); then echo "Screenshot checks (gate 5): FAIL"; fi
+if ((fail || ui_fail)); then echo "Update and rollback test: FAIL"; exit 1; fi
 echo "Update and rollback test: PASS"
