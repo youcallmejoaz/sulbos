@@ -42,8 +42,9 @@ cleanup() {
 trap cleanup EXIT
 
 ssh_vm() {
-	ssh -q -i "$work/id" -p "$ssh_port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-		-o ConnectTimeout=5 -o BatchMode=yes root@127.0.0.1 "$@"
+	# Hard limits so a VM that restarts mid-command can never hang the test.
+	timeout 600 ssh -q -i "$work/id" -p "$ssh_port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+		-o ConnectTimeout=5 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o BatchMode=yes root@127.0.0.1 "$@"
 }
 
 log "Wait for SSH (up to 10 minutes)"
