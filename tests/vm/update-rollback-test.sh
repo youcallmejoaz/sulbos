@@ -157,6 +157,11 @@ screenshot software-update
 if ssh_vm 'pgrep -u sulbostest -f "kcmshell6 kcm_sulbos_update" >/dev/null'; then echo "PASS Software Update page opens"; else echo "FAIL Software Update page did not stay open"; ui_fail=1; fi
 ssh_vm 'journalctl --user -M sulbostest@.host -u ci-kcm --no-pager 2>/dev/null | tail -n 30' || true
 ssh_vm 'systemctl --user -M sulbostest@.host stop ci-kcm' >/dev/null 2>&1 || true
+# Phase 4 look review: a Files window with the SulbOS frame, colours and fonts.
+ssh_vm 'systemd-run --machine=sulbostest@.host --user --unit=ci-files --collect dolphin /usr/share' >/dev/null 2>&1 || true
+sleep 15
+screenshot files
+ssh_vm 'systemctl --user -M sulbostest@.host stop ci-files' >/dev/null 2>&1 || true
 helper download | tee "$work/dl.json"
 if grep -q '"ok": true' "$work/dl.json"; then echo "PASS helper downloaded the update"; else echo "FAIL helper download"; fail=1; fi
 helper apply-at-restart

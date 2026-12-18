@@ -41,6 +41,9 @@ jobs:
         run: |
           for t in $(git ls-files 'tests/tools/test_*.sh'); do bash "$t"; done
 
+      - name: Theme files match the design tokens
+        run: bash design/gen/check.sh
+
   image:
     name: Build image, inspect and boot test
     needs: static

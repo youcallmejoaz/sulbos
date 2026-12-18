@@ -56,6 +56,16 @@ for t in cosign skopeo jq; do command -v "$t" >/dev/null && pass "$t present" ||
 find /usr/lib64/qt6/plugins -name 'kcm_sulbos_update.so' | grep -q . && pass "Software Update page installed" || bad "Software Update page missing"
 grep -q '^REQUIRE_SIGNATURE=yes' /etc/sulbos/update.conf && pass "signature required for updates" || bad "signature not required for updates"
 
+echo "== Look (spec 7.1, 7.6; Phase 4) =="
+fc-list | grep -q "Inter" && pass "Inter font installed" || bad "Inter font missing"
+fc-list | grep -qi "JetBrains Mono" && pass "JetBrains Mono installed" || bad "JetBrains Mono missing"
+for f in /usr/share/color-schemes/SulbOSLight.colors /usr/share/color-schemes/SulbOSDark.colors \
+	/usr/share/aurorae/themes/sulbos-light/decoration.svg /usr/share/aurorae/themes/sulbos-dark/decoration.svg; do
+	[[ -f $f ]] && pass "theme file $f" || bad "theme file missing: $f"
+done
+grep -q '^ColorScheme=SulbOSLight' /etc/xdg/kdeglobals && pass "default colour scheme" || bad "default colour scheme not set"
+grep -q '^theme=__aurorae__svg__sulbos-light' /etc/xdg/kwinrc && pass "default window frame" || bad "default window frame not set"
+
 echo "== Dell Latitude 3390 2-in-1 needs (docs/RESEARCH_NOTES.md R-10) =="
 ls -d /usr/lib/firmware/ath10k/QCA6174* >/dev/null 2>&1 && pass "Qualcomm QCA6174 Wi-Fi firmware" || bad "Qualcomm QCA6174 Wi-Fi firmware missing"
 ls /usr/lib/firmware/iwlwifi-8265* >/dev/null 2>&1 && pass "Intel 8265 Wi-Fi firmware (other 3390 option)" || echo "NOTE Intel 8265 Wi-Fi firmware not found"
