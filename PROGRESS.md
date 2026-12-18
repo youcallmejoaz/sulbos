@@ -1,0 +1,52 @@
+# Progress
+
+Updated at the end of every session.
+
+## Current phase
+
+Phase 0: proof on real hardware. Status: kit prepared, waiting for Joel to run it on his Dell.
+
+What Joel must do on his PC right now: no action. Nothing has been installed or changed on it.
+
+## Done (with evidence)
+
+Session 1, 18 Dec 2026 (cloud workspace, no access to Joel's PC):
+
+* Project records created: `docs/SPEC.md` (byte-for-byte copy of the master prompt; SHA256 `6859c2c6ec1ece61a71affe1a9f7c0ceb89bc6b30ab68c833e6b9db5a608499a`, checked with `cmp`), `CLAUDE.md`, `DECISIONS.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md`, `TEST_CHECKLIST.md`, `README.md`, this file.
+* Research for the questions Phase 0 must settle, with sources and dates: `docs/RESEARCH_NOTES.md`. Results folded into `DECISIONS.md` (D-001 to D-019) and `KNOWN_ISSUES.md` (K-07 to K-14).
+* `tools/hw-audit.sh` (read-only hardware audit). Evidence:
+  * `shellcheck` 0.9.0: no findings on all default checks at style severity; also none on all optional checks except three pure style codes (SC2250, SC2312, SC2249).
+  * `tests/tools/test_hw_audit.sh`: 21 of 21 checks pass (privacy filter, tablet switch parsing, sound device parsing, sensor parsing, safe write locations).
+  * Smoke tests in a container without laptop hardware: quick mode, guided mode with scripted answers (including an invalid answer), the flip test flow, watch modes, `--help`, root refusal, and running it piped into bash. All completed without errors. Every write goes to RAM or a USB stick; the script refused a disk-backed folder as expected.
+  * Not yet run on real hardware. That is Phase 0 itself.
+* `tools/windows-apps.ps1` (read-only Windows app list). Evidence: parsed with the tree-sitter PowerShell grammar 0.26.4 with zero errors; ASCII only; the only write is the CSV. Not run on Windows yet. PowerShell itself was not available for a syntax check (running a downloaded PowerShell binary was blocked in this workspace).
+* `HARDWARE_REPORT.md` and `APPS_REPORT.md` templates.
+* `docs/PHASE0_GUIDE.md` (Joel's step by step guide) and `docs/FEATURE_PARITY.md` (Macify behaviors mapped to phases).
+
+## Next
+
+For Joel:
+
+1. Read the first message from Claude and answer the questions below.
+2. Get the `sulbos` folder (zip from Claude, or from GitHub once the repository exists) and follow `docs/PHASE0_GUIDE.md`.
+3. Share `windows-apps.csv` (privately) and `HARDWARE_REPORT.md`.
+
+For Claude, next session:
+
+1. Read `HARDWARE_REPORT.md` and `windows-apps.csv`. Fill in `APPS_REPORT.md`. Write a plan for every FAIL and UNKNOWN.
+2. Settle the Upwork tracker layout with Joel (D-009) and the Brave rule (D-010).
+3. Walk Joel through the Phase 0 part of `TEST_CHECKLIST.md`.
+4. When Joel agrees the Phase 0 exit is met, start Phase 1 from the local draft branch `phase1-draft` if it exists (not pushed, needs review), after re-checking the base image facts in D-001.
+
+## Open questions for Joel
+
+1. Is "SulbOS" the name you want? (It can be changed later in one place.)
+2. Do you have hourly Upwork contracts right now that use the Upwork time tracker? This decides whether Windows stays on a dual boot.
+3. Please run `tools/windows-apps.ps1` and share `windows-apps.csv` privately.
+4. How much memory (RAM) and what SSD size does your Dell have, if you know? (Phase 0 finds out anyway.)
+5. Is Windows encrypted with BitLocker? If yes, save the recovery key before Phase 3.
+6. Do you agree with Brave being built into SulbOS, and with letting Brave-only security updates reach you as soon as all tests pass?
+7. How do you want the project files: a zip from Claude now, or a public GitHub repository under your account? (Phase 1 needs the repository, the GitHub CLI signed in, and a signing key stored in GitHub Actions secrets.)
+8. Which video editor and design tools do you use on Windows?
+9. Macify made Left Alt work like the Mac Command key. Do you want that on SulbOS too? (The spec keeps normal PC shortcuts unless you ask.)
+10. In iPad mode, should the Dock show only the apps you pin (like Macify), or pinned plus recent apps (like an iPad)?
