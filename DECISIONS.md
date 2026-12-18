@@ -206,3 +206,17 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Rule: the first thing Joel sees after switching on must read as macOS. Every screen must look finished and precise: consistent spacing, alignment, corner radii, typography and animation timing, with the Liquid Glass look (translucency, blur, smooth motion) from spec 7.1. Nothing half done or "almost there". The lock screen, login and user switching get extra care: they must match the macOS feel exactly or do better.
 * How it is enforced: the design tokens in spec 7.1 are the single source for sizes, radii, colors and motion; screenshot tests (gate 5) at several scales and both modes; Joel's thumbs up on every visual change; an item that cannot reach this bar is held back and recorded in `KNOWN_ISSUES.md`, not shipped. Polish of what exists comes before adding more features.
 * Limits that still hold: no Apple fonts, icons, logos, wallpapers or sounds (spec section 4), and reliability and performance on 2018 hardware still win over looks (spec section 2). When glass effects must be lighter to stay smooth on the Dell, the result must still look intentional and clean.
+
+## D-027 Smoother than Windows: performance first, heavy effects are switchable
+
+* Status: Joel's standing rule, 18 Dec 2026. Adds to spec section 11 (performance budget) and D-026.
+* Rule: SulbOS must feel clearly smoother than Joel's current Windows on the same Dell (i5-8250U, 8 GB, UHD 620). Beauty never comes at the cost of lag. Any Mac effect that costs smoothness on the UHD 620 still ships, but behind an on/off switch in Settings (like macOS Reduce Transparency and Reduce Motion), and the default is whatever stays smooth on his Dell.
+* Measured, not guessed. Before installing (Phase 3), record Windows on the Dell as a second baseline next to stock Fedora Kinoite (spec 11), with the same simple stopwatch checks Joel can repeat: power button to login screen, login to usable desktop, opening Brave, Files and Settings, and idle memory use. SulbOS must beat Windows on every one of these, keep 60 frames per second in the animations listed in spec 11, and meet the spec 11 limits. Results go in `docs/PERFORMANCE.md`.
+* Toggles to provide (in Appearance and Accessibility): glass level and blur strength, refraction, transparency on or off, window and dock animations (full, reduced, off), wallpaper-tinted widgets, live blur behind the Dock and menu bar. Battery saver lowers them automatically (spec 11).
+
+## D-028 Follow the newest macOS design only
+
+* Status: Joel's standing rule, 18 Dec 2026.
+* Rule: match current macOS (macOS 26 Tahoe, Liquid Glass): a fully transparent menu bar, a glass Dock, glass panels, controls and widgets, rounded modern shapes. Never copy older macOS looks. Joel specifically disliked the solid black top bar in his old Macify build.
+* Notch: macOS's notch exists only because MacBooks have a camera cutout. Joel's Dell has none, so SulbOS does not draw a fake notch by default (it would only hide menu bar space). It can be an optional switch, off by default, if Joel asks for it.
+* Joel's description of opening a MacBook (wallpaper turning soft and translucent, round user pictures moving smoothly when switching users) is a reference for the feel of the lock screen and login, not a fixed requirement. D-026 still sets the bar.
