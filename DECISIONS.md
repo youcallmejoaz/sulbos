@@ -220,3 +220,11 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Rule: match current macOS (macOS 26 Tahoe, Liquid Glass): a fully transparent menu bar, a glass Dock, glass panels, controls and widgets, rounded modern shapes. Never copy older macOS looks. Joel specifically disliked the solid black top bar in his old Macify build.
 * Notch: none, not even as an option (Joel, 18 Dec 2026). His Dell has no camera cutout, and a fake notch would only hide menu bar space.
 * Joel's description of opening a MacBook (wallpaper turning soft and translucent, round user pictures moving smoothly when switching users) is a reference for the feel of the lock screen and login, not a fixed requirement. D-026 still sets the bar.
+
+## D-029 Install route: Fedora's own Kinoite installer, then switch to SulbOS
+
+* Status: Decided by Claude, 18 Dec 2026. To confirm at the start of Phase 3.
+* Finding: building our own installer ISO with bootc-image-builder fails, because the base (`kinoite-main`, now on the Fedora Remix preview images, D-001) reports itself as "fedora-remix-45", which the image builder has no installer repositories for (CI run 50357142467).
+* Decision: in Phase 3, install with Fedora's official Kinoite 45 installer from the same USB stick used for Phase 0. Its installer handles the dual boot next to Windows and makes a separate /boot with a Btrfs root, which updates need (K-15). Then one command switches the PC to `ghcr.io/youcallmejoaz/sulbos:stable`. This is the route Universal Blue documents for moving to a custom image.
+* Check at Phase 3: that Fedora still publishes a Kinoite 45 installer, and that the switch works in CI from a stock Kinoite VM first.
+* Later option: a branded SulbOS installer (for example with Universal Blue's Titanoboa) if Joel wants one. Not needed to install.

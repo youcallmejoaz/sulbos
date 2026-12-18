@@ -1,7 +1,9 @@
 ---
 name: Build disk images
 
-# Builds the SulbOS installer ISO from a published, signed image. Run by hand.
+# Builds a SulbOS installer ISO from a published image. Run by hand.
+# Not used for now: the image builder cannot make an installer for the Fedora Remix
+# base (DECISIONS.md D-029). Phase 3 installs with Fedora's Kinoite installer instead.
 on:
   workflow_dispatch:
     inputs:
