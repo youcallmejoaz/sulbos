@@ -81,6 +81,7 @@ On the device, `sulbos-selftest` (Run Diagnostics in About This PC) prints PASS 
 ## Pointers
 
 * `docs/SPEC.md`: master prompt (do not edit).
+* `docs/SPEC_ADDITIONS.md`: Joel's additions of 18 Dec 2026 (everyday Mac apps and conveniences, Phone link for iPhone and Android). Read with the spec.
 * `PROGRESS.md`: current phase, done with evidence, next steps, open questions.
 * `DECISIONS.md`: choices, alternatives, reasons.
 * `KNOWN_ISSUES.md`, `CHANGELOG.md`, `TEST_CHECKLIST.md`.

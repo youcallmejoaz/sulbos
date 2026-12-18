@@ -184,3 +184,17 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Known limit (checked 18 Dec 2026): containers/image, which bootc uses for `policy.json`, matches keyless identities only by `subjectEmail`. CI certificates carry the workflow identity as a URI, so `policy.json` cannot enforce these signatures yet (tracked upstream in containers/container-libs#388; a GitLab-based Fedora Atomic project hit the same wall). Plan: Software Update's root helper (Phase 2) runs the same `cosign verify` on the exact digest before it lets bootc apply an update, and refuses unsigned or wrongly signed images. Switch to `policy.json` enforcement once upstream supports URI identities.
 * Fallback: a cosign key pair that Joel creates once on a computer, with the public key in the image and `policy.json` enforcing it.
 * Trade-off: verification depends on Sigstore's public infrastructure and logs a public record per signature (fine, the repo and image are public, D-003).
+
+## D-024 The everyday Mac feel: extra apps and conveniences (docs/SPEC_ADDITIONS.md)
+
+* Status: Requested by Joel, 18 Dec 2026, before Phase 4. Picks inside it are candidates, settled in each phase.
+* Decision: add Hot Corners, glass desktop widgets, Quick Look in Files (now required, was "optional later"), Quick Note, screenshot markup, and moving clipboard history and the emoji picker to Phase 4. Add built-in apps in Phase 7: Notes, Calendar, Contacts, Reminders, Clock, Weather, Calculator, Photos, Music, Voice Memos, with KDE's Kirigami apps preferred. `docs/SPEC.md` itself stays unchanged.
+* Reason: Joel wants SulbOS to feel like a Mac in daily use, not only look like one.
+* Not planned: Siri, Stage Manager, FaceTime, Screen Time (no reliable equivalent, or covered by Overview, tiling and web apps).
+
+## D-025 Phone link: iPhone and Android equal, Apple-permitted routes only
+
+* Status: Agreed by Joel, 18 Dec 2026.
+* Decision: one Phone page and app for both. iPhone gets only what Apple allows: KDE Connect from the App Store, USB photo import, Personal Hotspot, Bluetooth audio, iCloud Calendar and Contacts over CalDAV and CardDAV with an app-specific password, iCloud web apps, and possibly notifications through Apple's published accessory protocol (ANCS) and calls through Bluetooth hands-free, if they prove reliable. Android gets full KDE Connect plus scrcpy mirroring. Full lists in `docs/SPEC_ADDITIONS.md` section C.
+* Excluded on purpose: tools that imitate an Apple Watch or decode Apple's private protocols to get iMessage, AirDrop-style or Continuity features. Joel ruled out anything Apple has not agreed to.
+* Facts checked 18 Dec 2026: KDE Connect for iOS supports clipboard, phone-to-PC files, remote touchpad and run commands, not notifications or SMS (iOS does not allow it). iCloud Reminders have had no CalDAV access since iOS 13 (DAVx5 documentation). Apple runs a pilot for a newer Apple Account sign-in for iCloud CalDAV and CardDAV; app-specific passwords still work. The best-known Linux ANCS client, ancs4linux, says its author no longer uses it.
