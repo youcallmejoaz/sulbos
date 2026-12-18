@@ -228,3 +228,10 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Decision: in Phase 3, install with Fedora's official Kinoite 45 installer from the same USB stick used for Phase 0. Its installer handles the dual boot next to Windows and makes a separate /boot with a Btrfs root, which updates need (K-15). Then one command switches the PC to `ghcr.io/youcallmejoaz/sulbos:stable`. This is the route Universal Blue documents for moving to a custom image.
 * Check at Phase 3: that Fedora still publishes a Kinoite 45 installer, and that the switch works in CI from a stock Kinoite VM first.
 * Later option: a branded SulbOS installer (for example with Universal Blue's Titanoboa) if Joel wants one. Not needed to install.
+
+## D-030 Install at Phase 3 with the plain desktop; the Mac look arrives as an update
+
+* Status: Joel's choice, 18 Dec 2026.
+* Decision: install SulbOS on the Dell at Phase 3, as the spec orders, without waiting for the Mac look. The Phase 4 look and later phases reach the Dell through Software Update, with no reinstall.
+* Reason: it proves the update system on the real laptop before anything visual depends on it, and Windows stays on the PC either way (D-009).
+* Phase 3 still needs what the spec requires first: Phase 0 passed with Joel's agreement, Phase 2's exit (updates and both rollbacks proven in a VM), and his work-critical apps checked (spec section 10, `APPS_REPORT.md`).
