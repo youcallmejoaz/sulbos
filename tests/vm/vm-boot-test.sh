@@ -71,6 +71,22 @@ check "graphical target reached" 'systemctl is-active graphical.target'
 check "OS updater timers masked" '[ "$(systemctl is-enabled rpm-ostreed-automatic.timer)" = masked ]'
 check "Brave runs" 'brave-browser --version'
 
+# Software Update only accepts SulbOS-signed images (D-023): check with the real
+# published image and with an unsigned one, using the settings shipped in the image.
+signed_ref=${SIGNED_REF:-ghcr.io/youcallmejoaz/sulbos:testing}
+unsigned_ref=${UNSIGNED_REF:-ghcr.io/youcallmejoaz/image-template:latest}
+verify_in_vm() { # ref -> 0 if signature accepted
+	ssh_vm ". /etc/sulbos/update.conf; d=\$(skopeo inspect --no-tags --format '{{.Digest}}' docker://$1) || exit 3; r=${1%:*}@\$d; cosign verify --certificate-identity \"\$IDENTITY\" --certificate-oidc-issuer \"\$ISSUER\" \$r >/dev/null 2>&1 || cosign verify --new-bundle-format=false --certificate-identity \"\$IDENTITY\" --certificate-oidc-issuer \"\$ISSUER\" \$r >/dev/null 2>&1"
+}
+if verify_in_vm "$signed_ref"; then echo "PASS signed SulbOS image accepted"; else echo "FAIL signed SulbOS image not accepted"; fail=1; fi
+rc=0
+verify_in_vm "$unsigned_ref" || rc=$?
+case $rc in
+0) echo "FAIL unsigned image accepted"; fail=1 ;;
+3) echo "FAIL unsigned test image not reachable, check UNSIGNED_REF"; fail=1 ;;
+*) echo "PASS unsigned image refused" ;;
+esac
+
 # Our greenboot health check must have run and passed.
 ssh_vm 'journalctl -b --no-pager -o cat 2>/dev/null | grep "SulbOS health" || true' | tee "$out/health.log"
 if grep -q 'FAIL' "$out/health.log"; then
