@@ -9,4 +9,6 @@ python3 design/gen/colors.py design/tokens.json "$tmp/color-schemes"
 python3 design/gen/aurorae.py design/tokens.json "$tmp/aurorae"
 diff -r "$tmp/color-schemes" system_files/usr/share/color-schemes
 diff -r "$tmp/aurorae" system_files/usr/share/aurorae/themes
+python3 design/gen/icons.py "$tmp/icons"
+diff -r --no-dereference "$tmp/icons" system_files/usr/share/icons/SulbOS
 echo "Generated theme files match design/tokens.json"

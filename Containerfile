@@ -22,9 +22,16 @@ RUN --mount=type=cache,dst=/var/cache \
     cmake --build /build/updater -j"$(nproc)" && \
     DESTDIR=/out cmake --install /build/updater
 
+# Base icon theme from a pinned commit, Apple look-alikes removed (spec 7.7, D-011)
+FROM ${BASE_IMAGE} AS icons
+COPY build_files/icons.sh /icons.sh
+RUN --mount=type=cache,dst=/var/cache \
+    (command -v git >/dev/null || dnf5 install -y git-core) && /icons.sh
+
 FROM ${BASE_IMAGE}
 
 COPY --from=components /out/usr /usr
+COPY --from=icons /out/usr /usr
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache \

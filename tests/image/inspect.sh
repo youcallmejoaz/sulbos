@@ -63,6 +63,11 @@ for f in /usr/share/color-schemes/SulbOSLight.colors /usr/share/color-schemes/Su
 	/usr/share/aurorae/themes/sulbos-light/decoration.svg /usr/share/aurorae/themes/sulbos-dark/decoration.svg; do
 	[[ -f $f ]] && pass "theme file $f" || bad "theme file missing: $f"
 done
+[[ -f /usr/share/icons/SulbOS/apps/scalable/sulbos-files.svg ]] && pass "SulbOS app icons" || bad "SulbOS app icons missing"
+[[ -d /usr/share/icons/MacTahoe/places ]] && pass "base icon theme" || bad "base icon theme missing"
+leaks=$(find /usr/share/icons/MacTahoe \( -iname '*safari*' -o -iname 'start-here*' -o -iname 'file-manager.svg' -o -iname 'softwarecenter.svg' \) | wc -l)
+[[ $leaks -eq 0 ]] && pass "no Apple look-alike icons in the base theme" || bad "Apple look-alike icons left: $leaks"
+grep -q '^Theme=SulbOS' /etc/xdg/kdeglobals && pass "default icon theme" || bad "default icon theme not set"
 grep -q '^ColorScheme=SulbOSLight' /etc/xdg/kdeglobals && pass "default colour scheme" || bad "default colour scheme not set"
 grep -q '^theme=__aurorae__svg__sulbos-light' /etc/xdg/kwinrc && pass "default window frame" || bad "default window frame not set"
 
