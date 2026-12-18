@@ -16,7 +16,7 @@ echo "== OS =="
 rpm -q kernel plasma-workspace kwin bootc greenboot 2>&1 || true
 
 echo "== Single update path (D-007) =="
-for unit in rpm-ostreed-automatic.timer bootc-fetch-apply-updates.timer flatpak-system-update.timer uupd.timer ublue-update.timer; do
+for unit in rpm-ostreed-automatic.timer bootc-fetch-apply-updates.timer flatpak-system-update.timer uupd.timer ublue-update.timer dnf-makecache.timer rpm-ostree-countme.timer; do
 	state=$(systemctl is-enabled "$unit" 2>/dev/null || true)
 	[[ $state == masked ]] && pass "$unit masked" || bad "$unit is '$state'"
 done
@@ -41,15 +41,17 @@ rpm -q greenboot-default-health-checks >/dev/null 2>&1 && bad "greenboot-default
 for f in /etc/greenboot/check/required.d/*; do
 	[[ -x $f ]] && pass "executable $f" || bad "not executable $f"
 done
-echo "-- greenboot units:"
-for u in $(rpm -ql greenboot | grep -E '\.(service|timer)$' | xargs -rn1 basename); do
-	echo "   $u: $(systemctl is-enabled "$u" 2>/dev/null || true)"
+for u in greenboot-healthcheck.service greenboot-set-rollback-trigger.service; do
+	state=$(systemctl is-enabled "$u" 2>/dev/null || true)
+	[[ $state == enabled ]] && pass "$u enabled" || bad "$u is '$state'"
 done
+echo "-- greenboot-healthcheck.service (for review):"
+systemctl cat greenboot-healthcheck.service 2>/dev/null | grep -E '^(After|Before|Wants|Requires|WantedBy|RequiredBy|ExecStart)=' || true
 
 echo "== Dell Latitude 3390 2-in-1 needs (docs/RESEARCH_NOTES.md R-10) =="
 ls -d /usr/lib/firmware/ath10k/QCA6174* >/dev/null 2>&1 && pass "Qualcomm QCA6174 Wi-Fi firmware" || bad "Qualcomm QCA6174 Wi-Fi firmware missing"
 ls /usr/lib/firmware/iwlwifi-8265* >/dev/null 2>&1 && pass "Intel 8265 Wi-Fi firmware (other 3390 option)" || echo "NOTE Intel 8265 Wi-Fi firmware not found"
-rpm -q intel-media-driver >/dev/null 2>&1 && pass "Intel video decoding (intel-media-driver)" || bad "intel-media-driver missing (HD/UHD 620 video decoding)"
+rpm -qa | grep -qE '^(libva-)?intel-media-driver' && pass "Intel video decoding (intel-media-driver)" || bad "intel-media-driver missing (HD/UHD 620 video decoding)"
 rpm -q iio-sensor-proxy >/dev/null 2>&1 && pass "rotation sensor service (iio-sensor-proxy)" || bad "iio-sensor-proxy missing (auto rotation)"
 rpm -q libwacom >/dev/null 2>&1 && pass "pen and touch data (libwacom)" || echo "NOTE libwacom not installed"
 rpm -qa | grep -qiE '^(plasma-keyboard|maliit-keyboard)' && pass "on-screen keyboard package" || echo "NOTE no on-screen keyboard package found"

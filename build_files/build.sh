@@ -9,6 +9,8 @@ cp -avf "/ctx/system_files"/. /
 # greenboot only. Not greenboot-default-health-checks: it adds a network check as a
 # required check, which would roll back a good update on a laptop without internet.
 dnf5 install -y greenboot
+# The package ships these units disabled.
+systemctl enable greenboot-healthcheck.service greenboot-set-rollback-trigger.service
 rpm -ql greenboot | grep -E '\.(service|timer|target)$|/etc/greenboot|/usr/lib/greenboot' || true
 
 ### Brave, from Brave's official RPM repository (DECISIONS.md D-010, agreed by Joel 18 Dec 2026)
@@ -23,15 +25,23 @@ echo 'L /var/opt/brave.com - - - - /usr/lib/brave.com' > /usr/lib/tmpfiles.d/sul
 # The repository is only needed at build time. Updates come with the OS image.
 sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/brave-browser.repo
 
+### Intel video decoding for HD 520/620 and UHD 620 graphics (Latitude 3390, docs/RESEARCH_NOTES.md R-10)
+rpm -qa | grep -iE 'libva|media-driver|mesa-va' || true
+dnf5 install -y intel-media-driver || dnf5 install -y libva-intel-media-driver
+
 ### One update path (spec 6.3, DECISIONS.md D-007)
 # Software Update (Phase 2) will be the only way the OS and apps update.
 # Masking works even if a unit is absent, and keeps a later base change from re-enabling it.
+# dnf-makecache is useless on an image-based system and wastes metered data.
+# rpm-ostree-countme reports to Fedora once a week; SulbOS has no telemetry (spec section 4).
 for unit in \
     rpm-ostreed-automatic.timer \
     bootc-fetch-apply-updates.timer \
     flatpak-system-update.timer \
     uupd.timer \
-    ublue-update.timer; do
+    ublue-update.timer \
+    dnf-makecache.timer \
+    rpm-ostree-countme.timer; do
     systemctl mask "${unit}"
 done
 systemctl --global mask flatpak-user-update.timer
