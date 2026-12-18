@@ -66,7 +66,9 @@ restart_vm() {
 
 diag() { # label
 	echo "-- diagnostics: $1"
-	ssh_vm 'bootc status 2>&1 | head -n 40; echo; ls /boot/loader/entries/ 2>&1; echo; grub2-editenv list 2>&1 | grep -viE "kernelopts" ; echo; journalctl -b -1 --no-pager -o short-monotonic 2>/dev/null | grep -iE "ostree|finalize|greenboot|bootc|deploy" | tail -n 60' 2>&1 || true
+	ssh_vm 'bootc status 2>&1 | head -n 40; echo; ls /boot/loader/entries/ 2>&1; echo; grub2-editenv list 2>&1 | grep -viE "kernelopts" ; echo; journalctl --list-boots --no-pager; echo; systemctl status ostree-boot-complete.service --no-pager 2>&1 | head -n 12; echo; journalctl -b -1 -u ostree-finalize-staged.service --no-pager 2>&1 | tail -n 30; echo "-- last lines of previous boot"; journalctl -b -1 --no-pager -o short-monotonic 2>/dev/null | tail -n 40' 2>&1 || true
+	echo "-- serial console around the restart"
+	grep -aiE "finaliz|ostree|Reached target|reboot|shutdown|Stopping|watchdog|error|fail" "$out/update-serial.log" | tail -n 80 || true
 }
 
 version() { ssh_vm 'cat /usr/share/sulbos-ci/version' 2>/dev/null || echo unknown; }
@@ -91,6 +93,7 @@ podman run --rm --privileged --pid=host --security-opt label=type:unconfined_t \
 	localhost/sulbos-update:v1 \
 	bootc install to-disk --via-loopback --generic-image --filesystem btrfs \
 	--target-imgref "$vm_ref" \
+	--karg console=tty0 --karg console=ttyS0,115200 \
 	--root-ssh-authorized-keys /output/id.pub /output/disk.raw
 
 qemu-system-x86_64 \
