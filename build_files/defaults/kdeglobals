@@ -13,3 +13,6 @@ activeFont=Inter,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1
 
 [Icons]
 Theme=SulbOS
+
+[KDE]
+LookAndFeelPackage=org.sulbos.desktop

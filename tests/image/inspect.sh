@@ -68,7 +68,9 @@ done
 leaks=$(find /usr/share/icons/MacTahoe \( -iname '*safari*' -o -iname 'start-here*' -o -iname 'file-manager.svg' -o -iname 'softwarecenter.svg' \) | wc -l)
 [[ $leaks -eq 0 ]] && pass "no Apple look-alike icons in the base theme" || bad "Apple look-alike icons left: $leaks"
 grep -q '^Theme=SulbOS' /etc/xdg/kdeglobals && pass "default icon theme" || bad "default icon theme not set"
-grep -q '^ColorScheme=SulbOSLight' /etc/xdg/kdeglobals && pass "default colour scheme" || bad "default colour scheme not set"
+grep -q '^LookAndFeelPackage=org.sulbos.desktop' /etc/xdg/kdeglobals && pass "default desktop layout (menu bar and Dock)" || bad "SulbOS layout not the default"
+[[ -f /usr/share/plasma/look-and-feel/org.sulbos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js ]] && pass "SulbOS layout package" || bad "SulbOS layout package missing"
+grep -q "^ColorScheme=SulbOSLight" /etc/xdg/kdeglobals && pass "default colour scheme" || bad "default colour scheme not set"
 grep -q '^theme=__aurorae__svg__sulbos-light' /etc/xdg/kwinrc && pass "default window frame" || bad "default window frame not set"
 
 echo "== Dell Latitude 3390 2-in-1 needs (docs/RESEARCH_NOTES.md R-10) =="

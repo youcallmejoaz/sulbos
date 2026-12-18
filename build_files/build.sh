@@ -53,7 +53,10 @@ systemctl --global mask flatpak-user-update.timer
 # Phase 4 look (spec 7.1): interface and code fonts. Inter is the closest open-source
 # match to the macOS interface font; Apple's SF fonts are never shipped (spec section 4).
 dnf5 install -y rsms-inter-fonts jetbrains-mono-fonts-all
-fc-list | grep -q "Inter" || { echo "Inter font missing after install"; exit 1; }
+grep -q "Inter" < <(fc-list) || { echo "Inter font missing after install"; exit 1; }
+
+# Phase 4 look defaults: merged into /etc/xdg so Fedora's own defaults stay (spec 7.1).
+/ctx/merge-defaults.sh /ctx/defaults
 
 # Record what is enabled, for the CI log
 systemctl list-unit-files --type=timer --no-pager || true

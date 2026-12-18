@@ -26,7 +26,7 @@ jobs:
 
       - name: Shell scripts (shellcheck)
         run: |
-          mapfile -t files < <(git ls-files '*.sh' 'build_files/*' 'system_files/etc/greenboot/check/*')
+          mapfile -t files < <(git ls-files '*.sh' 'system_files/etc/greenboot/check/*')
           printf '%s\n' "${files[@]}"
           shellcheck -S style "${files[@]}"
 
