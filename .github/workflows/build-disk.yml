@@ -1,12 +1,15 @@
 ---
 name: Build disk images
 
+# Builds the SulbOS installer ISO from a published, signed image. Run by hand.
 on:
-  # Automatic builds are switched off until Phase 1 sets up image signing and the
-  # quality gates (see DECISIONS.md and docs/SPEC.md section 12). Run by hand from
-  # the Actions tab only when Phase 1 says so.
   workflow_dispatch:
     inputs:
+      tag:
+        description: "Image tag to put on the installer (testing or stable)"
+        required: true
+        default: testing
+        type: string
       upload-to-s3:
         description: "Upload to S3"
         required: false
@@ -22,7 +25,7 @@ on:
 env:
   IMAGE_NAME: ${{ github.event.repository.name }} # output of build.yml, keep in sync
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
-  DEFAULT_TAG: "latest"
+  DEFAULT_TAG: ${{ inputs.tag }}
   BIB_IMAGE: "quay.io/centos-bootc/bootc-image-builder:latest"
 
 concurrency:
@@ -36,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        disk-type: ["qcow2", "anaconda-iso"]
+        disk-type: ["anaconda-iso"]
     permissions:
       contents: read
       packages: read

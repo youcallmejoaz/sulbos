@@ -1,0 +1,25 @@
+# SulbOS installer (Anaconda ISO). Used in Phase 3 with Joel, step by step.
+# No partitioning in this kickstart on purpose: Joel chooses the disk layout in the
+# installer next to Windows (D-009), and the layout must keep a separate /boot (K-15).
+# After install, the PC follows the "stable" channel, which only Joel can move.
+[customizations.installer.kickstart]
+contents = """
+%post
+bootc switch --mutate-in-place --transport registry ghcr.io/youcallmejoaz/sulbos:stable
+%end
+"""
+
+[customizations.installer.modules]
+enable = [
+  "org.fedoraproject.Anaconda.Modules.Storage",
+  "org.fedoraproject.Anaconda.Modules.Runtime",
+  "org.fedoraproject.Anaconda.Modules.Network",
+  "org.fedoraproject.Anaconda.Modules.Security",
+  "org.fedoraproject.Anaconda.Modules.Services",
+  "org.fedoraproject.Anaconda.Modules.Users",
+  "org.fedoraproject.Anaconda.Modules.Timezone"
+]
+
+disable = [
+  "org.fedoraproject.Anaconda.Modules.Subscription",
+]
