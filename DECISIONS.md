@@ -74,7 +74,7 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 
 ## D-009 Upwork time tracker: plan for Windows dual boot, test the X11 option later
 
-* Status: Proposed. Joel decides.
+* Status: Agreed by Joel, 18 Dec 2026. He has hourly Upwork contracts that use the time tracker, so Phase 3 plans a Windows dual boot (option b).
 * Verified (R-1):
   * Upwork's Linux help article still says screenshots are not supported on Wayland and recommends Xorg.
   * Plasma 6.8 has no X11 session. Fedora 45 still ships the X.Org server (`xorg-x11-server` 21.1.25 had a Fedora 45 security update in Oct 2026).
@@ -86,9 +86,10 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Recommendation: plan the Phase 3 layout as a dual boot (b). Try (a) in Phase 7 only if Joel wants to drop Windows, and only after a safe trial.
 * Never use session-spoofing tools.
 
-## D-010 Brave: official RPM baked into the image (provisional)
+## D-010 Brave: official RPM baked into the image
 
-* Status: Provisional, confirm in Phase 1 with tests.
+* Status: Agreed by Joel, 18 Dec 2026, including the rule that a Brave-only security rebuild may be promoted to stable as soon as all gates pass. Still to test in Phase 1 (VM) and Phase 3 (real PC).
+* Done in Phase 1 branch: installed from Brave's repository at build time, moved from `/var/opt/brave.com` to `/usr/lib/brave.com`, linked back by `/usr/lib/tmpfiles.d/sulbos-brave.conf`, repository disabled in the image.
 * Options: official Brave RPM baked into the image with the `/opt` relocation, or the Flathub build `com.brave.Browser`.
 * Verified (R-8): Brave's Linux page recommends its official repositories. It says its Flatpak "is not yet working as well" as the native packages and "modifies Chromium sandboxing in ways which have not been vetted by the Brave or Chromium security teams". For Fedora Atomic, Brave documents `rpm-ostree install`, which SulbOS cannot use (D-007), so the RPM must be baked into the image. Universal Blue community images relocate `/opt` apps by installing, moving the folder to `/usr/lib/<name>`, and adding a tmpfiles.d link back to `/opt`. Universal Blue's Bluefin offers Brave only as a Flatpak in its app store.
 * Leaning: baked RPM, for the native sandbox, the system's Intel video decoding drivers, and normal desktop integration of installed web apps (claude.ai, Upwork, Google Workspace, WhatsApp).
@@ -145,9 +146,9 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * If dual booting (D-009), a 512 GB or larger SSD is strongly recommended. The 3390 supports M.2 SATA and M.2 PCIe NVMe SSDs (Dell manual).
 * Storage mode: Dell's 3390 2-in-1 manual lists AHCI as the default "SATA Operation", but Dell also says many Latitude systems shipped from the factory in "RAID On" mode. Phase 0 checks what Linux actually sees. If the SSD is invisible, do not change the setting until Phase 3, because switching it without preparing Windows first stops Windows from starting.
 
-## D-018 Working name: SulbOS
+## D-018 Name: SulbOS
 
-* Status: Proposed. Joel to confirm in his first reply.
+* Status: Agreed by Joel, 18 Dec 2026. The image is now named `sulbos`.
 * All names, logos and strings will live in `branding/` (created in Phase 1) so a rename is one change.
 
 ## D-019 Macify, Joel's earlier Windows project
@@ -155,3 +156,29 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Status: Decided 18 Dec 2026.
 * Macify's behaviors are treated as a list of things Joel already values, mapped into phases in `docs/FEATURE_PARITY.md`. No Macify code is reused (different platform). Macify uses SF Pro if it is installed; SulbOS will not ship or use SF Pro (spec section 4).
 * If Windows stays on a dual boot (D-009), Macify can keep the Windows side Mac-like.
+
+## D-020 Keyboard: keep PC shortcuts, no Left Alt as Command remap
+
+* Status: Decided by Claude, 18 Dec 2026. Joel asked for whatever is best for the OS.
+* Decision: Ctrl stays the shortcut key (Ctrl+C, V, X, Z and so on), as on Windows and in every Linux app. Left Alt is not remapped to act like Command. Alt+Space and Meta+Space both open the Spotlight-style search.
+* Reasons: a system-wide Alt to Ctrl swap breaks Alt shortcuts that apps and Plasma rely on (Alt+Tab, Alt+F4, menu access keys, terminal shortcuts). A per-app Mac-style remapper on Wayland needs a background tool with raw keyboard access, which is fragile and against priority 1 (always usable). Joel keeps using Windows for tracked Upwork work (D-009), where Ctrl is the standard, so one set of shortcuts on both systems is easier on the hands. Spec 7.6 and 17 also keep PC shortcuts by default.
+* Revisit: if Joel finds this hard in daily use, test an opt-in remap in Phase 7, off by default.
+
+## D-021 iPad mode Dock: pinned apps only
+
+* Status: Agreed by Joel, 18 Dec 2026.
+* Decision: in iPad mode the Dock shows only the apps Joel pins, like Macify, and always fits the screen width. No recent apps section. Changes spec section 8, which listed pinned plus recent apps.
+
+## D-022 Phases 1, 2 and 4 go ahead in VMs while Phase 0 waits for the Dell
+
+* Status: Agreed by Joel, 18 Dec 2026 (he asked to keep building while his PC is off).
+* Decision: build and prove Phase 1 (pipeline, safety net), Phase 2 (Software Update) and the VM-testable parts of later phases in CI virtual machines now. Phase 0 (the USB hardware test) still runs before Phase 3, ideally the same day as the install. Nothing is installed on the Dell before Phase 0 passes.
+* Reason: Phase 0 changes nothing on the PC and catches install blockers (SSD hidden in RAID mode, Wi-Fi, touch, tablet switch, BitLocker) that a VM cannot show.
+
+## D-023 Image signing: Sigstore keyless with the GitHub Actions identity
+
+* Status: Decided by Claude, 18 Dec 2026, so that no signing key has to be made or stored.
+* Decision: sign with `cosign sign` keyless (GitHub OIDC token, Fulcio certificate, Rekor log) instead of a private key in Actions secrets. CI verifies each signature with `cosign verify --certificate-identity` pinned to this repository's build workflow on `main` and the GitHub OIDC issuer.
+* Known limit (checked 18 Dec 2026): containers/image, which bootc uses for `policy.json`, matches keyless identities only by `subjectEmail`. CI certificates carry the workflow identity as a URI, so `policy.json` cannot enforce these signatures yet (tracked upstream in containers/container-libs#388; a GitLab-based Fedora Atomic project hit the same wall). Plan: Software Update's root helper (Phase 2) runs the same `cosign verify` on the exact digest before it lets bootc apply an update, and refuses unsigned or wrongly signed images. Switch to `policy.json` enforcement once upstream supports URI identities.
+* Fallback: a cosign key pair that Joel creates once on a computer, with the public key in the image and `policy.json` enforcing it.
+* Trade-off: verification depends on Sigstore's public infrastructure and logs a public record per signature (fine, the repo and image are public, D-003).

@@ -58,7 +58,7 @@ If Windows stays on a dual boot for the Upwork tracker (see `DECISIONS.md` D-009
 | 3 or 4 fingers down: App Expose (front app's windows) | Add, using KWin's current-application windows view | 4 | Gap, add (Verify) |
 | 3 or 4 fingers left or right: switch desktops | Spec 7.4 | 4 | In spec |
 | 4-finger pinch opens Launchpad, spread shows the desktop | Add if KWin's touchpad gestures allow it; document if not | 4 | Gap, add (Verify) |
-| Left Alt acts as Command (Alt+C, V, X, Z, Q, W, T) | Spec keeps Ctrl-based shortcuts and lists Mac-style remapping as out of scope unless Joel asks (spec 7.6 and 17). Macify had it, so ask | 7 | Ask Joel |
+| Left Alt acts as Command (Alt+C, V, X, Z, Q, W, T) | Spec keeps Ctrl-based shortcuts and lists Mac-style remapping as out of scope unless Joel asks (spec 7.6 and 17). Macify had it, so ask | 7 | Decided: keep PC shortcuts (D-020) |
 
 ## Launchpad (Apps grid)
 
@@ -99,7 +99,7 @@ If Windows stays on a dual boot for the Upwork tracker (see `DECISIONS.md` D-009
 | Home screen uses the same order as Launchpad | Add: one shared order | 5 | Gap, add |
 | Swipe sideways for pages, swipe down for Search | Add swipe down for Search | 5 | Gap, add |
 | Touch and hold to jiggle; drag to rearrange; drop on the Dock to keep; tap Done | Add | 5 | Gap, add |
-| Dock shows only the apps you put there; drag one up to remove it; always fits the screen width | Spec shows pinned plus recent apps. Make recent apps optional | 5 | Ask Joel |
+| Dock shows only the apps you put there; drag one up to remove it; always fits the screen width | Pinned apps only, Joel agreed 18 Dec 2026 (D-021) | 5 | Gap, add |
 | App switcher: full-screen row of large live cards; swipe sideways; tap to open; flick a card up to close | Spec uses Overview on swipe up and hold. Add flick up to close | 5 | Gap, add (Verify) |
 | Control Center and notifications drawn larger | Spec 8.9 (44 px touch targets) | 5 | In spec |
 | Home bar over apps that turns dark over light apps and light over dark ones | Add a visible home bar indicator with adaptive color | 5 | Gap, add |

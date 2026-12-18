@@ -14,6 +14,8 @@ rpm -ql greenboot | grep -E '\.(service|timer|target)$|/etc/greenboot|/usr/lib/g
 ### Brave, from Brave's official RPM repository (DECISIONS.md D-010, agreed by Joel 18 Dec 2026)
 # On Fedora Atomic /opt points to /var/opt, which is not part of the image.
 # Install, then move Brave into /usr/lib and link it back at boot (Universal Blue pattern).
+# /opt is a link to /var/opt, which does not exist during the build.
+mkdir -p /var/opt
 dnf5 config-manager addrepo --from-repofile=https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
 dnf5 install -y brave-browser
 mv /var/opt/brave.com /usr/lib/brave.com
