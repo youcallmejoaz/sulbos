@@ -75,6 +75,10 @@ jobs:
           df -h /
           sudo tests/vm/vm-boot-test.sh localhost/sulbos:ci "$PWD/vm-results"
 
+      - name: Make VM results readable
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" vm-results 2>/dev/null || true
+
       - name: Upload VM results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

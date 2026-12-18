@@ -64,6 +64,7 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Facts: Fedora 45 ships bootc 1.17.x. `bootc upgrade` supports `--check` (metadata only), `--download-only`, `--from-downloaded`, `--apply`, `--soft-reboot` and `--tag`. `bootc rollback` supports `--apply`.
 * Important caveat: an update staged with `--download-only` is not applied at reboot, and if the PC restarts before it is applied, the downloaded image becomes eligible for garbage collection. On a metered connection that wastes data. Plan: after a download, "Restart Now" runs `bootc upgrade --from-downloaded --apply`, and "Restart Tonight" or "Install at next restart" runs `bootc upgrade --from-downloaded` (applies at the next shutdown). The panel must warn if the user shuts down with a downloaded, unapplied update.
 * Single update path: `kinoite-main` enables `rpm-ostreed-automatic.timer`, `flatpak-system-update.timer` and the global `flatpak-user-update.timer`, and installs `ublue-os-update-services`. bootc also ships `bootc-fetch-apply-updates.timer`. SulbOS must disable or mask all of them and Discover's OS update notifications, so Software Update is the only path.
+* Done in Phase 1 branch (18 Dec 2026): masked `rpm-ostreed-automatic`, `bootc-fetch-apply-updates`, `flatpak-system-update`, `uupd`, `ublue-update` and, for all users, `flatpak-user-update`. Also masked `dnf-makecache.timer` (no use on an image-based system, wastes metered data) and `rpm-ostree-countme.timer` (weekly anonymous count sent to Fedora; SulbOS has no telemetry). CI checks all of them.
 * No rpm-ostree layering on Joel's PC: bootc 1.17.1 refuses to upgrade when the deployment has layered packages ("Deployment contains local rpm-ostree modifications; cannot upgrade via bootc").
 
 ## D-008 Automatic rollback: greenboot-rs, with no network-dependent required checks
@@ -143,6 +144,7 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 
 * Status: Preliminary, decide in Phase 3 with Joel.
 * The Latitude 3390 2-in-1 can use only one internal drive at a time (one M.2 2280 slot or a 2.5 inch adapter, not both, per Notebookcheck's review). So a dual boot must share one SSD, and "a new SSD with the old Windows SSD kept as a fallback" means swapping drives, not running both.
+* Joel's SSD (18 Dec 2026, from Windows): 224 GB, 114 GB used, 108 GB free. A dual boot on it is possible but tight: about 60 to 70 GB for SulbOS would leave Windows with roughly 40 GB free.
 * If dual booting (D-009), a 512 GB or larger SSD is strongly recommended. The 3390 supports M.2 SATA and M.2 PCIe NVMe SSDs (Dell manual).
 * Storage mode: Dell's 3390 2-in-1 manual lists AHCI as the default "SATA Operation", but Dell also says many Latitude systems shipped from the factory in "RAID On" mode. Phase 0 checks what Linux actually sees. If the SSD is invisible, do not change the setting until Phase 3, because switching it without preparing Windows first stops Windows from starting.
 

@@ -2,7 +2,7 @@
 
 Template, created 18 Dec 2026. Phase 0 replaces this file with the real results, written by `tools/hw-audit.sh` or by Claude Code in the live USB session, in this same format.
 
-Machine: Dell Latitude 3390 2-in-1 (expected). Exact processor, memory and SSD are not known yet.
+Machine: Dell Latitude 3390 2-in-1. From Joel's Windows screenshots, 18 Dec 2026: Intel Core i5-8250U, 8 GB RAM (2133 MT/s), Intel UHD Graphics 620, one SSD of 224 GB (114 GB used, 108 GB free on C:), touchscreen with 10 touch points, no pen listed by Windows, Windows 11 Pro 25H2. The USB test still confirms these under Linux.
 
 This report holds no serial numbers, MAC addresses, Wi-Fi names, IP addresses or personal files.
 
@@ -17,10 +17,10 @@ Status meanings: PASS works. FAIL does not work. WORKAROUND works only with a fi
 | 1 | Software versions (Fedora, kernel, Plasma, KWin, Mesa) | UNKNOWN | Not run yet. |
 | 2 | Model, BIOS version and firmware mode | UNKNOWN | Not run yet. |
 | 3 | Secure Boot | UNKNOWN | Not run yet. |
-| 4 | Processor | UNKNOWN | Not run yet. |
-| 5 | Memory (RAM) and slots | UNKNOWN | Not run yet. |
-| 6 | Graphics chip and driver | UNKNOWN | Not run yet. |
-| 7 | Internal SSD visible (storage mode) | UNKNOWN | Not run yet. |
+| 4 | Processor | UNKNOWN | Windows reports Intel Core i5-8250U (4 cores, 8 threads). Not run under Linux yet. |
+| 5 | Memory (RAM) and slots | UNKNOWN | Windows reports 8 GB at 2133 MT/s. Slot use not known yet. |
+| 6 | Graphics chip and driver | UNKNOWN | Windows reports Intel UHD Graphics 620. The SulbOS image includes the Intel video decoding driver. |
+| 7 | Internal SSD visible (storage mode) | UNKNOWN | Windows reports one 224 GB SSD, 108 GB free. Storage mode not known yet. |
 | 8 | Wi-Fi | UNKNOWN | Not run yet. |
 | 9 | Bluetooth | UNKNOWN | Not run yet. |
 | 10 | Speakers | UNKNOWN | Not run yet. |
