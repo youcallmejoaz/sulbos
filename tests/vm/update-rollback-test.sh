@@ -71,6 +71,25 @@ diag() { # label
 	grep -aiE "finaliz|ostree|Reached target|reboot|shutdown|Stopping|watchdog|error|fail" "$out/update-serial.log" | tail -n 80 || true
 }
 
+screenshot() { # name: saves $out/<name>.png and prints it base64 between markers for review
+	python3 - "$work/monitor.sock" "$out/$1.ppm" <<'PY'
+import socket, sys, time
+s = socket.socket(socket.AF_UNIX)
+s.connect(sys.argv[1])
+time.sleep(0.5)
+s.sendall(("screendump %s\n" % sys.argv[2]).encode())
+time.sleep(3)
+s.close()
+PY
+	if [[ -f $out/$1.ppm ]] && command -v convert >/dev/null; then
+		convert "$out/$1.ppm" -resize 1280x "$out/$1.png" && rm -f "$out/$1.ppm"
+		echo "SCREENSHOT-BEGIN $1"
+		base64 -w0 "$out/$1.png"
+		echo
+		echo "SCREENSHOT-END $1"
+	fi
+}
+
 version() { ssh_vm 'cat /usr/share/sulbos-ci/version' 2>/dev/null || echo unknown; }
 
 fail=0
@@ -95,6 +114,7 @@ qemu-system-x86_64 \
 	-netdev "user,id=n0,hostfwd=tcp:127.0.0.1:${ssh_port}-:22" -device virtio-net-pci,netdev=n0 \
 	-vga virtio -display none \
 	-serial "file:$out/update-serial.log" \
+	-monitor "unix:$work/monitor.sock,server,nowait" \
 	-pidfile "$work/qemu.pid" -daemonize
 
 wait_up 600 || { echo "FAIL version 1 did not boot"; tail -n 60 "$out/update-serial.log"; exit 1; }
@@ -108,6 +128,21 @@ helper() { # verb: run it the way Software Update does, print its JSON result
 log "Update to version 2 through the Software Update helper"
 build_push 2 0
 helper check
+
+log "Software Update page with an update waiting (gate 5 screenshot)"
+for _ in $(seq 1 60); do
+	ssh_vm 'pgrep -u sulbostest -x plasmashell >/dev/null' && break
+	sleep 5
+done
+if ssh_vm 'pgrep -u sulbostest -x plasmashell >/dev/null'; then echo "PASS test user reached the Plasma desktop"; else echo "FAIL Plasma desktop did not start for the test user"; fail=1; fi
+sleep 20
+screenshot desktop
+ssh_vm 'systemd-run --machine=sulbostest@.host --user --unit=ci-kcm --collect kcmshell6 kcm_sulbos_update' || true
+sleep 20
+screenshot software-update
+if ssh_vm 'pgrep -u sulbostest -f "kcmshell6 kcm_sulbos_update" >/dev/null'; then echo "PASS Software Update page opens"; else echo "FAIL Software Update page did not stay open"; fail=1; fi
+ssh_vm 'journalctl --user -M sulbostest@.host -u ci-kcm --no-pager 2>/dev/null | tail -n 30' || true
+ssh_vm 'systemctl --user -M sulbostest@.host stop ci-kcm' >/dev/null 2>&1 || true
 helper download | tee "$work/dl.json"
 if grep -q '"ok": true' "$work/dl.json"; then echo "PASS helper downloaded the update"; else echo "FAIL helper download"; fail=1; fi
 helper apply-at-restart

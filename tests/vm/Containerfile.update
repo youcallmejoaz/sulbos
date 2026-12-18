@@ -5,6 +5,9 @@ ARG FROM_IMAGE=localhost/sulbos:ci
 FROM ${FROM_IMAGE}
 ARG VERSION=1
 ARG BROKEN=0
+COPY ci-autologin.conf /etc/plasmalogin.conf.d/50-ci-autologin.conf
+COPY ci-testuser.service /etc/systemd/system/ci-testuser.service
+RUN systemctl enable ci-testuser.service
 COPY ci-registry.conf /etc/containers/registries.conf.d/50-sulbos-ci.conf
 # Test images are not signed; switch the signature check off on the test machine only.
 RUN sed -i 's/^REQUIRE_SIGNATURE=.*/REQUIRE_SIGNATURE=no/' /etc/sulbos/update.conf

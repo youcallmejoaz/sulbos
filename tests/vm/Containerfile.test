@@ -2,4 +2,7 @@
 # Adds an SSH server so CI can log in and check the running system.
 ARG SULBOS_IMAGE=localhost/sulbos:ci
 FROM ${SULBOS_IMAGE}
+COPY ci-autologin.conf /etc/plasmalogin.conf.d/50-ci-autologin.conf
+COPY ci-testuser.service /etc/systemd/system/ci-testuser.service
+RUN systemctl enable ci-testuser.service
 RUN systemctl enable sshd.service

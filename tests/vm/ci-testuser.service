@@ -1,0 +1,12 @@
+# Test machines only: create the test user on first boot, before the login screen.
+[Unit]
+Description=CI test user for screenshots
+Before=plasmalogin.service display-manager.service
+ConditionPathExists=!/var/home/sulbostest
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/useradd -m -G wheel -c "Test User" sulbostest
+
+[Install]
+WantedBy=multi-user.target
