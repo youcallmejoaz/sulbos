@@ -46,7 +46,7 @@ These are not in the spec list, but fit the kind of work Joel does. Each one is 
 | 23 | AI image and video generation tools | Web apps in Brave | To verify in Phase 0 | Check upload and download of large files. |
 | 24 | Web app builders, hosting and payment dashboards used for client work | Web apps in Brave | To verify in Phase 0 | |
 | 25 | Freelance platforms besides Upwork (for example Fiverr) | Web apps in Brave | To verify in Phase 0 | |
-| 26 | Phone link (Samsung Android, iPhone) | KDE Connect, presented like Continuity. Full features with Android, fewer with iPhone. | To verify in Phase 0 | |
+| 26 | Phone link (Android, iPhone) | KDE Connect, presented like Continuity. Full features with Android, fewer with iPhone. | To verify in Phase 0 | |
 | 27 | Printer (if any) | Plasma printing (CUPS) | To verify in Phase 0 | Printer model needed. |
 | 28 | Cloud storage sync on Windows (for example OneDrive or Google Drive for desktop) | Depends on the service | To verify in Phase 0 | Needs the Windows list. |
 | 29 | Macify (Joel's own Windows app) | Stays on the Windows side if Windows is kept on a dual boot | Not needed on SulbOS | Its behaviors are mapped in `docs/FEATURE_PARITY.md`. |

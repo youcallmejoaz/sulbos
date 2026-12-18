@@ -76,7 +76,7 @@ About "zero bugs": no operating system has that property, Apple's included. The 
 * Never publish to the stable channel without passing the section 12 gates, and never without Joel's approval, except routine upstream security rebuilds as described in 6.3.
 * Never let the PC update or restart by itself. Updates are offered; Joel clicks.
 * Never add telemetry. Never store tokens, passwords or Wi-Fi keys in the repo.
-* Never use tools that spoof the environment to third-party apps (for example wrappers that make Upwork's time tracker believe a Wayland session is X11). Joel's income accounts are worth more than any convenience.
+* Never use tools that spoof the environment to third-party apps (for example wrappers that make Upwork's time tracker believe a Wayland session is X11). Joel's work accounts are worth more than any convenience.
 * Never edit files in Joel's home folder without a backup and a migration (6.5).
 
 ## 5. Hardware: the reference PC and every other PC
@@ -290,7 +290,7 @@ Implementation:
 * Whole-OS rollback in one click, plus automatic rollback on a bad update.
 * A touchscreen "Mac" that turns into an iPad.
 * Per-app volume in Control Center.
-* Phone link with KDE Connect, presented like Continuity: clipboard sync, file sharing, notifications and texts. Full features with Android phones (Joel has a Samsung), fewer with iPhone (his main phone is an iPhone 12 Pro Max). Set that expectation clearly.
+* Phone link with KDE Connect, presented like Continuity: clipboard sync, file sharing, notifications and texts. Full features with Android phones, fewer with iPhone. Set that expectation clearly.
 * Clipboard history (Meta+V) and an emoji picker.
 * Tiling layouts beyond what macOS offers.
 * A battery charge limit (for example 80 percent) if the hardware supports it, for battery health.
@@ -300,7 +300,7 @@ Implementation:
 
 ## 10. Apps and Joel's work
 
-Joel earns his living on this PC. Before Phase 3 (installation), prove that every work-critical app works. Ask Joel for the list of apps he uses on Windows (offer to generate it with PowerShell or winget), map each one to a Linux app, a Flatpak or a web app, and flag anything without a good equivalent before he commits. Record the results in `APPS_REPORT.md`.
+Joel works on this PC every day. Before Phase 3 (installation), prove that every work-critical app works. Ask Joel for the list of apps he uses on Windows (offer to generate it with PowerShell or winget), map each one to a Linux app, a Flatpak or a web app, and flag anything without a good equivalent before he commits. Record the results in `APPS_REPORT.md`.
 
 Known requirements:
 
