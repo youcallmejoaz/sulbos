@@ -87,14 +87,7 @@ sleep 3
 log "Version 1: build, push, install"
 build_push 1 0
 ssh-keygen -q -t ed25519 -N '' -f "$work/id"
-truncate -s 30G "$work/disk.raw"
-podman run --rm --privileged --pid=host --security-opt label=type:unconfined_t \
-	-v /dev:/dev -v /var/lib/containers:/var/lib/containers -v "$work:/output" \
-	localhost/sulbos-update:v1 \
-	bootc install to-disk --via-loopback --generic-image --filesystem btrfs \
-	--target-imgref "$vm_ref" \
-	--karg console=tty0 --karg console=ttyS0,115200 \
-	--root-ssh-authorized-keys /output/id.pub /output/disk.raw
+"$here/make-disk.sh" localhost/sulbos-update:v1 "$vm_ref" "$work/id.pub" "$work/disk.raw"
 
 qemu-system-x86_64 \
 	-enable-kvm -cpu host -smp 4 -m 6144 \

@@ -20,13 +20,7 @@ podman build --build-arg "SULBOS_IMAGE=${image}" -t "$test_image" -f "$here/Cont
 
 log "Install to a disk file with the image's own bootc (like a real install)"
 ssh-keygen -q -t ed25519 -N '' -f "$work/id"
-truncate -s 30G "$work/disk.raw"
-podman run --rm --privileged --pid=host \
-	--security-opt label=type:unconfined_t \
-	-v /dev:/dev -v /var/lib/containers:/var/lib/containers -v "$work:/output" \
-	"$test_image" \
-	bootc install to-disk --via-loopback --generic-image --filesystem btrfs \
-	--root-ssh-authorized-keys /output/id.pub /output/disk.raw
+"$here/make-disk.sh" "$test_image" "$test_image" "$work/id.pub" "$work/disk.raw"
 disk=$work/disk.raw
 # The test image is no longer needed; free space for the VM.
 podman rmi -f "$test_image" >/dev/null 2>&1 || true
