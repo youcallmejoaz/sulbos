@@ -65,7 +65,7 @@ for f in /usr/share/color-schemes/SulbOSLight.colors /usr/share/color-schemes/Su
 done
 [[ -f /usr/share/icons/SulbOS/apps/scalable/sulbos-files.svg ]] && pass "SulbOS app icons" || bad "SulbOS app icons missing"
 [[ -d /usr/share/icons/MacTahoe/places ]] && pass "base icon theme" || bad "base icon theme missing"
-leaks=$(find /usr/share/icons/MacTahoe \( -iname '*safari*' -o -iname 'start-here*' -o -iname 'file-manager.svg' -o -iname 'softwarecenter.svg' \) | wc -l)
+leaks=$(find /usr/share/icons/MacTahoe \( -path '*/apps/*' -o -iname '*safari*' -o -iname 'start-here*' -o -iname '*apple[-.]*' \) | wc -l)
 [[ $leaks -eq 0 ]] && pass "no Apple look-alike icons in the base theme" || bad "Apple look-alike icons left: $leaks"
 grep -q '^Theme=SulbOS' /etc/xdg/kdeglobals && pass "default icon theme" || bad "default icon theme not set"
 grep -q '^LookAndFeelPackage=org.sulbos.desktop' /etc/xdg/kdeglobals && pass "default desktop layout (menu bar and Dock)" || bad "SulbOS layout not the default"

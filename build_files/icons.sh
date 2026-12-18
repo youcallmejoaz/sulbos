@@ -23,23 +23,23 @@ cp -R "$src"/src/status/{16,22,24,32,symbolic} "$dest/status/"
 rm -f "$dest"/places/scalable/user-trash{,-full}-dark.svg
 cp -R "$src"/links/{actions,apps,categories,devices,emotes,emblems,mimes,places,status,preferences} "$dest/"
 
-# Apple look-alikes (D-011, spec section 4). Checked by eye on contact sheets of the
-# common apps; the full audit of every app icon is tracked in KNOWN_ISSUES.md.
-deny=(
-	apps/scalable/file-manager.svg          # Finder face
-	apps/scalable/preferences-system.svg    # System Settings gear
-	apps/scalable/softwarecenter.svg        # App Store "A"
-	apps/scalable/system-software-update.svg
-	apps/scalable/shotwell.svg              # Photos flower
-	apps/scalable/okular.svg                # Preview glasses
-	apps/scalable/internet-mail.svg         # Mail envelope
-	apps/scalable/calc.svg                  # Calculator
-	apps/scalable/calendar.svg              # Calendar
-	apps/scalable/safari.svg                # Safari compass
-	apps/scalable/tapple.svg
-	devices/scalable/phone-apple-iphone.svg
-)
-for f in "${deny[@]}"; do rm -f "${dest:?}/$f"; done
+# App icons: all removed. A by-eye audit of the 1,382 MacTahoe app icons (18 Dec 2026,
+# contact sheets) found dozens that copy Apple's own app icons (Finder, System Settings,
+# App Store, Photos, Preview, Mail, Music, Podcasts, Maps, Reminders, Notes, Clock,
+# Weather, Wallet, Pages, Numbers, Keynote, Xcode, Font Book, Time Machine, an Apple
+# logo on a Mac, and more). Keeping the theme's app icons would need a judgement call
+# on every one after every update, so SulbOS draws its own for the core apps
+# (design/gen/icons.py) and other apps keep their own icons (D-031, spec section 4).
+rm -rf "${dest:?}/apps"
+# Full-colour device pictures include Apple hardware (iMac, MacBook, iPhone, iPad, iPod,
+# Magic Mouse); Breeze's device icons are used instead.
+rm -rf "${dest:?}/devices/scalable"
+# Settings-page tiles that copy Apple marks: Safari's compass, the App Store "A",
+# and the Apple Music note tile.
+for f in preferences/32/preferences-desktop-navigation.svg preferences/32/system-software-update.svg \
+	preferences/32/applications-multimedia.svg categories/32/applications-multimedia.svg; do
+	rm -f "${dest:?}/$f"
+done
 # Anything named after Apple products, and the Apple logo used as the start/distributor icon.
 find "$dest" \( -iname '*apple[-.]*' -o -iname 'apple[-._]*' -o -iname '*safari*' -o -iname 'finder*' -o -iname '*macos*' \
 	-o -iname '*appstore*' -o -iname '*app-store*' -o -iname '*facetime*' -o -iname '*imessage*' \
