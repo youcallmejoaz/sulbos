@@ -37,11 +37,14 @@ Rule for picking apps: prefer KDE's own Kirigami apps (they follow the system th
 | TextEdit | KWrite | |
 | Activity Monitor | Plasma System Monitor | |
 | Archive Utility | Ark | |
-| Mail | Gmail and iCloud Mail as Brave web apps by default; a native mail app (Thunderbird Flatpak or KMail) only if Joel wants one | |
-| Maps, Translate | Web apps in Brave | |
+| Mail | A real (native) mail app: Merkuro Mail if it is mature by Phase 7, otherwise Thunderbird (Flatpak) restyled | Gmail and iCloud Mail accounts. Joel: nice to have. |
+| Translate | A real (native) translate app: candidates Crow Translate (Qt) or Dialect, with offline language packs if a maintained option exists | Joel: must have. |
+| Font Book, Image Capture | Plasma's font manager page; photo import from phones and cameras in Photos | Mac defaults that cost little. |
 | Passwords | Brave's password manager and Brave Sync (Joel's current setup), plus KWallet for system secrets | |
 
-Not planned, because no good Linux equivalent exists or it would hurt reliability: Siri, Stage Manager (Overview and tiling cover it), FaceTime (use Google Meet or WhatsApp in Brave), Screen Time.
+Joel's rules for this list (18 Dec 2026): real apps, not web apps, for anything that matters; keep to what a Mac ships by default, no extra third-party extras.
+
+Not planned: Maps (Joel uses his phone), Siri, Stage Manager (Overview and tiling cover it), FaceTime (use Google Meet or WhatsApp in Brave), Screen Time, and Apple's media apps (TV, Podcasts, Books, News, Stocks, Home).
 
 ## C. Phone link: iPhone and Android, equal priority (Phase 7)
 

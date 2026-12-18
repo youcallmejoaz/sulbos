@@ -190,7 +190,8 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Status: Requested by Joel, 18 Dec 2026, before Phase 4. Picks inside it are candidates, settled in each phase.
 * Decision: add Hot Corners, glass desktop widgets, Quick Look in Files (now required, was "optional later"), Quick Note, screenshot markup, and moving clipboard history and the emoji picker to Phase 4. Add built-in apps in Phase 7: Notes, Calendar, Contacts, Reminders, Clock, Weather, Calculator, Photos, Music, Voice Memos, with KDE's Kirigami apps preferred. `docs/SPEC.md` itself stays unchanged.
 * Reason: Joel wants SulbOS to feel like a Mac in daily use, not only look like one.
-* Not planned: Siri, Stage Manager, FaceTime, Screen Time (no reliable equivalent, or covered by Overview, tiling and web apps).
+* Joel's refinements (18 Dec 2026): real native apps for anything important, not web apps. Mail and Translate become native apps (Translate is a must). Maps is dropped. Keep to the apps a Mac ships by default, no extra third-party extras.
+* Not planned: Maps, Siri, Stage Manager, FaceTime, Screen Time, Apple's media apps (no reliable equivalent, not wanted, or covered by Overview, tiling and web apps).
 
 ## D-025 Phone link: iPhone and Android equal, Apple-permitted routes only
 
@@ -198,3 +199,10 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Decision: one Phone page and app for both. iPhone gets only what Apple allows: KDE Connect from the App Store, USB photo import, Personal Hotspot, Bluetooth audio, iCloud Calendar and Contacts over CalDAV and CardDAV with an app-specific password, iCloud web apps, and possibly notifications through Apple's published accessory protocol (ANCS) and calls through Bluetooth hands-free, if they prove reliable. Android gets full KDE Connect plus scrcpy mirroring. Full lists in `docs/SPEC_ADDITIONS.md` section C.
 * Excluded on purpose: tools that imitate an Apple Watch or decode Apple's private protocols to get iMessage, AirDrop-style or Continuity features. Joel ruled out anything Apple has not agreed to.
 * Facts checked 18 Dec 2026: KDE Connect for iOS supports clipboard, phone-to-PC files, remote touchpad and run commands, not notifications or SMS (iOS does not allow it). iCloud Reminders have had no CalDAV access since iOS 13 (DAVx5 documentation). Apple runs a pilot for a newer Apple Account sign-in for iCloud CalDAV and CardDAV; app-specific passwords still work. The best-known Linux ANCS client, ancs4linux, says its author no longer uses it.
+
+## D-026 Standing quality bar for every visible part: "clean engineering"
+
+* Status: Joel's standing rule, 18 Dec 2026. Applies to Phases 4 to 8 and to every later change he can see.
+* Rule: the first thing Joel sees after switching on must read as macOS. Every screen must look finished and precise: consistent spacing, alignment, corner radii, typography and animation timing, with the Liquid Glass look (translucency, blur, smooth motion) from spec 7.1. Nothing half done or "almost there". The lock screen, login and user switching get extra care: they must match the macOS feel exactly or do better.
+* How it is enforced: the design tokens in spec 7.1 are the single source for sizes, radii, colors and motion; screenshot tests (gate 5) at several scales and both modes; Joel's thumbs up on every visual change; an item that cannot reach this bar is held back and recorded in `KNOWN_ISSUES.md`, not shipped. Polish of what exists comes before adding more features.
+* Limits that still hold: no Apple fonts, icons, logos, wallpapers or sounds (spec section 4), and reliability and performance on 2018 hardware still win over looks (spec section 2). When glass effects must be lighter to stay smooth on the Dell, the result must still look intentional and clean.
