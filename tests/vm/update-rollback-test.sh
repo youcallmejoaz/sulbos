@@ -64,6 +64,11 @@ restart_vm() {
 	exit 1
 }
 
+diag() { # label
+	echo "-- diagnostics: $1"
+	ssh_vm 'bootc status 2>&1 | head -n 40; echo; ls /boot/loader/entries/ 2>&1; echo; grub2-editenv list 2>&1 | grep -viE "kernelopts" ; echo; journalctl -b -1 --no-pager -o short-monotonic 2>/dev/null | grep -iE "ostree|finalize|greenboot|bootc|deploy" | tail -n 60' 2>&1 || true
+}
+
 version() { ssh_vm 'cat /usr/share/sulbos-ci/version' 2>/dev/null || echo unknown; }
 
 fail=0
@@ -103,8 +108,10 @@ expect_version 1 "installed version boots"
 log "Update to version 2"
 build_push 2 0
 ssh_vm 'bootc upgrade' | tail -n 5
+ssh_vm 'bootc status 2>&1 | head -n 30' || true
 restart_vm
 expect_version 2 "update applied after restart"
+if ((fail)); then diag "after update restart"; echo "Update and rollback test: FAIL"; exit 1; fi
 if ssh_vm 'systemctl is-active display-manager.service' >/dev/null; then
 	echo "PASS desktop up after update"
 else

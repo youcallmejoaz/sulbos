@@ -62,6 +62,7 @@ jobs:
           ls -l /dev/kvm
 
       - name: Build image (gate 1, includes bootc container lint)
+        id: build
         run: sudo podman build --pull=newer -t localhost/sulbos:ci -f Containerfile .
 
       - name: Inspect image
@@ -70,13 +71,15 @@ jobs:
           sudo tests/image/inspect.sh localhost/sulbos:ci | tee inspect.log
           grep -q "INSPECT DONE" inspect.log
 
+      - name: Update and rollback test (gate 6)
+        if: always() && steps.build.outcome == 'success'
+        run: sudo tests/vm/update-rollback-test.sh localhost/sulbos:ci "$PWD/vm-results"
+
       - name: VM boot test (gate 4)
+        if: always() && steps.build.outcome == 'success'
         run: |
           df -h /
           sudo tests/vm/vm-boot-test.sh localhost/sulbos:ci "$PWD/vm-results"
-
-      - name: Update and rollback test (gate 6)
-        run: sudo tests/vm/update-rollback-test.sh localhost/sulbos:ci "$PWD/vm-results"
 
       - name: Make VM results readable
         if: always()
