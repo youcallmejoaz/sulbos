@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Id": "__aurorae__svg__sulbos-light",
+    "Name": "SulbOS Light",
+    "Description": "SulbOS window frame: rounded corners, soft shadow, colored circle buttons on the left.",
+    "License": "GPL-3.0-or-later",
+    "Authors": [
+      {
+        "Name": "SulbOS"
+      }
+    ],
+    "Version": "1"
+  },
+  "X-Plasma-API": "javascript"
+}

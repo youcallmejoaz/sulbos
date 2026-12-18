@@ -1,0 +1,8 @@
+# SulbOS defaults (spec 7.6). User choices in ~/.config/kwinrc win.
+# Window frame: SulbOS Aurorae theme (design/gen/aurorae.py), buttons on the left
+# like macOS: close, minimize, zoom.
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__sulbos-light
+ButtonsOnLeft=XIA
+ButtonsOnRight=

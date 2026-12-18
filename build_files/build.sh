@@ -50,5 +50,10 @@ for unit in \
 done
 systemctl --global mask flatpak-user-update.timer
 
+# Phase 4 look (spec 7.1): interface and code fonts. Inter is the closest open-source
+# match to the macOS interface font; Apple's SF fonts are never shipped (spec section 4).
+dnf5 install -y rsms-inter-fonts jetbrains-mono-fonts-all
+fc-list | grep -q "Inter" || { echo "Inter font missing after install"; exit 1; }
+
 # Record what is enabled, for the CI log
 systemctl list-unit-files --type=timer --no-pager || true
