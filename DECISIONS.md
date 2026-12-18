@@ -1,0 +1,157 @@
+# Decisions
+
+Every significant choice, the options considered, and why. Newest facts first inside each entry. Sources and access dates are in `docs/RESEARCH_NOTES.md` (R-numbers below).
+
+Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (waiting for Joel), Provisional (to be confirmed by a test in a later phase).
+
+---
+
+## D-001 Base: Fedora Atomic with bootc, from Universal Blue `kinoite-main`
+
+* Status: Agreed by Joel, 18 Dec 2026. Spec section 3.
+* Decision: Build SulbOS as a bootc container image from `github.com/ublue-os/image-template`, `FROM ghcr.io/ublue-os/kinoite-main:45`, pinned by digest and updated by Renovate.
+* Joel's choice, as recorded in the coordinating session: he was told the trade-off before choosing. Fedora's image-based system gives the safest updates (the whole OS is built and tested before it reaches the PC, safe against power cuts, one-click rollback, newest KDE). The official Claude desktop app (with Cowork on local files) supports only Ubuntu and Debian on Linux, so on Fedora he uses claude.ai in Brave plus Claude Code in the terminal. Kubuntu 26.04 LTS would keep the desktop app but has package-based updates with snapshot rollback, more custom work and an older KDE. Joel accepted the Fedora image-based base.
+* Alternatives considered:
+  * Kubuntu 26.04 LTS: keeps the Claude desktop app; weaker update safety. Rejected by Joel.
+  * Aurora (Universal Blue's finished KDE image): more tools and branding that would fight ours. Kept as a fallback base.
+  * Building directly on `quay.io/fedora-remix-atomic-desktops-preview/kde:45`: more work (kernel, codecs, Flathub setup). Kept as a fallback.
+  * Bazzite: gaming focus, not a fit.
+* Reasons: whole-OS image updates built and tested in CI, atomic and safe against power cuts, previous version always bootable, signed images, free hosting.
+* Verified on 18 Dec 2026 (R-3):
+  * `kinoite-main` tags: `latest` and `45` are Fedora 45, plus dated tags `45-YYYYMMDD` and `latest-YYYYMMDD`. `gts` and `44` are Fedora 44.
+  * Since 15 Dec 2026 `kinoite-main` is built on `quay.io/fedora-remix-atomic-desktops-preview/kde` (Fedora Remix preview images, generic logos, no Firefox). Before that it used `quay.io/fedora-ostree-desktops/kinoite`.
+  * Universal Blue says it is trimming intermediate images that its own products do not use. `base-main` was retired on 14 Dec 2026.
+  * The image ships with Plasma Login Manager, Universal Blue's signed kernel, negativo17 codecs and Mesa, Flathub, and automatic update timers (which SulbOS must turn off, see D-007).
+* Refinement: pin the Fedora major tag (`45`) plus digest, not `latest`, so a new Fedora release arrives as a deliberate, tested SulbOS release and never through a nightly rebuild.
+* Risk accepted, with mitigation: the base is now one step from a "preview" registry and could be retired. The Containerfile keeps the base in one build argument. If `kinoite-main` stops updating, switch to Aurora's base or rebuild the same steps on the Fedora Remix image (Universal Blue's build scripts are Apache-2.0). Watch the notices at the top of `github.com/ublue-os/main`.
+* Revisit: at the start of Phase 1, and whenever Universal Blue posts a notice.
+
+## D-002 Desktop: KDE Plasma 6.8 or newer on Wayland
+
+* Status: Spec section 3.
+* Decision: Plasma provides the plumbing (network, Bluetooth, audio, power, displays, lock screen, on-screen keyboard, tablet mode, rotation, compositor). SulbOS is a design and behavior layer on top.
+* Verified (R-2): Plasma 6.8 was released on 14 Oct 2026 and has no X11 session. Fedora 45 KDE ships 6.8. X11 apps still run through XWayland.
+
+## D-003 Update server: GitHub, GitHub Actions and GHCR, all public
+
+* Status: Spec section 3.
+* Decision: public repo and public image (free Actions minutes and package hosting). Nothing secret or personal in the repo or image. Cosign signing key only in Actions secrets.
+* Consequence for Phase 0: hardware and app reports must be sanitized before they are committed (D-016).
+
+## D-004 Apps: Flathub first, few baked-in system apps, developer CLIs in user space
+
+* Status: Spec section 3.
+
+## D-005 Claude on SulbOS: claude.ai web app plus Claude Code CLI
+
+* Status: Spec section 3. Agreed by Joel as part of D-001.
+* Verified (R-9):
+  * The Claude desktop app on Linux is a beta for Debian-based systems only (Ubuntu 22.04+, Debian 12+). Anthropic's page says Fedora and RHEL are not supported yet.
+  * Cowork works on claude.ai in a browser on Pro, Max and Ultra plans (beta on Team). New Cowork sessions run in the cloud. Local file access, local connectors and computer use need the desktop app.
+  * Claude Code CLI: native installer `curl -fsSL https://claude.ai/install.sh | bash`, installs to `~/.local/bin/claude` and `~/.local/share/claude`, updates itself in the background. A signed dnf repository also exists (does not auto-update).
+* Plan: claude.ai as a Brave web app with a themed icon. Claude Code with the native installer in Joel's home folder (it self-updates and does not touch the image). Optional Phase 7 experiment: the Ubuntu desktop app inside an Ubuntu Distrobox, unsupported, kept only if reliable.
+
+## D-006 NVIDIA variant: build from `kinoite-main` plus Universal Blue akmods
+
+* Status: Provisional (Phase 1).
+* Change from spec section 5: the spec says to build the nvidia variant "from the matching Universal Blue nvidia base". That base no longer exists. `kinoite-nvidia` was retired on 7 Nov 2026 (R-3).
+* Decision: for the nvidia variant, add `ghcr.io/ublue-os/akmods-nvidia-open:main-45` as a build stage and run its bundled `nvidia-install.sh`, then rebuild the initramfs, exactly as `ublue-os/image-template` documents. The base and akmods images must match the Fedora release and exact kernel. `akmods-nvidia-lts:main-45` exists for older cards that the open driver does not support.
+* The reference PC is Intel only, so this variant is secondary and tested in CI only.
+
+## D-007 Software Update engine and the single update path
+
+* Status: Provisional (Phase 2), facts verified (R-4).
+* Facts: Fedora 45 ships bootc 1.17.x. `bootc upgrade` supports `--check` (metadata only), `--download-only`, `--from-downloaded`, `--apply`, `--soft-reboot` and `--tag`. `bootc rollback` supports `--apply`.
+* Important caveat: an update staged with `--download-only` is not applied at reboot, and if the PC restarts before it is applied, the downloaded image becomes eligible for garbage collection. On a metered connection that wastes data. Plan: after a download, "Restart Now" runs `bootc upgrade --from-downloaded --apply`, and "Restart Tonight" or "Install at next restart" runs `bootc upgrade --from-downloaded` (applies at the next shutdown). The panel must warn if the user shuts down with a downloaded, unapplied update.
+* Single update path: `kinoite-main` enables `rpm-ostreed-automatic.timer`, `flatpak-system-update.timer` and the global `flatpak-user-update.timer`, and installs `ublue-os-update-services`. bootc also ships `bootc-fetch-apply-updates.timer`. SulbOS must disable or mask all of them and Discover's OS update notifications, so Software Update is the only path.
+* No rpm-ostree layering on Joel's PC: bootc 1.17.1 refuses to upgrade when the deployment has layered packages ("Deployment contains local rpm-ostree modifications; cannot upgrade via bootc").
+
+## D-008 Automatic rollback: greenboot-rs, with no network-dependent required checks
+
+* Status: Provisional (Phase 1), facts verified (R-5).
+* Facts: Fedora 45 has greenboot 0.16.7 built from the greenboot-rs (Rust) source, which describes itself as designed for bootc systems. Required checks go in `/etc/greenboot/check/required.d`. After `GREENBOOT_MAX_BOOT_ATTEMPTS` failed boots it rolls back to the previous deployment.
+* Decision: do not use network-dependent checks as required checks. The optional `greenboot-default-health-checks` package puts a DNS check for repository URLs in `required.d`. A laptop that starts without internet would then fail its health check and roll back a good update. SulbOS's required checks stay local (spec 6.4 list: graphical target, login manager up and not crash looping, NetworkManager running, no critical failed units, SulbOS services healthy).
+
+## D-009 Upwork time tracker: plan for Windows dual boot, test the X11 option later
+
+* Status: Proposed. Joel decides.
+* Verified (R-1):
+  * Upwork's Linux help article still says screenshots are not supported on Wayland and recommends Xorg.
+  * Plasma 6.8 has no X11 session. Fedora 45 still ships the X.Org server (`xorg-x11-server` 21.1.25 had a Fedora 45 security update in Oct 2026).
+  * KDE says Plasma Login Manager can still log in to X11 sessions of other desktops.
+  * Manual time is not covered by Upwork's Hourly Protection, and the client must enable it.
+* Option (a), a separate "Tracked Work" X11 session, is technically possible but costly: it would be a plain non-Plasma desktop (for example Xfce on X11) baked into the image, so it would not look like SulbOS. Installing Upwork's own app is also awkward on an image-based system: layering its RPM breaks bootc updates (D-007), and baking it into the public image would redistribute Upwork's proprietary app. The remaining route (the official package inside a Distrobox, shown on the real X11 session) is unmodified and not spoofing, but it is untested by Upwork. Income depends on it, so it would need a careful trial.
+* Option (b), keep Windows on a dual boot for tracked hourly work, is the realistic path now. Macify (Joel's own Windows app) can keep that side Mac-like.
+* Option (c), fixed-price milestones or manual time, is Joel's business decision. Manual time has no Hourly Protection.
+* Recommendation: plan the Phase 3 layout as a dual boot (b). Try (a) in Phase 7 only if Joel wants to drop Windows, and only after a safe trial.
+* Never use session-spoofing tools.
+
+## D-010 Brave: official RPM baked into the image (provisional)
+
+* Status: Provisional, confirm in Phase 1 with tests.
+* Options: official Brave RPM baked into the image with the `/opt` relocation, or the Flathub build `com.brave.Browser`.
+* Verified (R-8): Brave's Linux page recommends its official repositories. It says its Flatpak "is not yet working as well" as the native packages and "modifies Chromium sandboxing in ways which have not been vetted by the Brave or Chromium security teams". For Fedora Atomic, Brave documents `rpm-ostree install`, which SulbOS cannot use (D-007), so the RPM must be baked into the image. Universal Blue community images relocate `/opt` apps by installing, moving the folder to `/usr/lib/<name>`, and adding a tmpfiles.d link back to `/opt`. Universal Blue's Bluefin offers Brave only as a Flatpak in its app store.
+* Leaning: baked RPM, for the native sandbox, the system's Intel video decoding drivers, and normal desktop integration of installed web apps (claude.ai, Upwork, Google Workspace, WhatsApp).
+* Cost: Brave security updates then arrive with OS image updates. Proposed rule for Joel: a rebuild whose only change is a Brave security update may be promoted to stable as soon as all gates pass, instead of waiting for the weekly routine promotion. Joel must approve this rule.
+* Test in Phase 1 (VM) and Phase 3 (real PC): hardware video decoding on Intel, password manager and extensions, Brave Sync, installing sites as apps, update delay.
+
+## D-011 Theme building blocks: licenses and Apple assets found
+
+* Status: Spec 7.1 list vetted, details verified (R-7). Final choices in Phase 4.
+* MacTahoe-kde (vinceliuice): license is LGPL-3.0 (the spec says GPL-3.0; the repo's LICENSE file says LGPL-3.0). Last commit 16 Aug 2026, before Plasma 6.8, so 6.8 support must be tested. Its splash screen `logo.svg` is an Apple logo, and its "MacTahoe" wallpaper appears to reproduce Apple's macOS Tahoe wallpaper. Strip both.
+* MacTahoe icon theme: GPL-3.0. `start-here.svg` is an Apple logo, and the file manager icon (used for Dolphin) closely copies Apple's Finder logo. Replace both with original designs, and audit other Apple app look-alikes before shipping.
+* WhiteSur-kde: GPL-3.0. Has a WhiteSurLiquid variant (added July 2026). Its splash `logo.svg` is an Apple logo. Strip it.
+* Better Blur DX: GPL-3.0, release 2.6.0 (13 Oct 2026) adds Plasma 6.8 support and refraction.
+* KDE Rounded Corners: GPL-3.0, release 0.11.0 (18 Oct 2026), CI covers Fedora 45 with Plasma 6.8, active in Dec 2026.
+* kwin-effects-glass: GPL-3.0, a fork of the Plasma blur effect with a Plasma 6.8 build fix (16 Oct 2026). It conflicts with the stock blur and other blur forks, so SulbOS picks either Glass or Better Blur DX, never both.
+* All KWin effects are C++ plugins that must compile against the exact KWin in the image, in a build stage (spec 6.1). If one fails on a new Plasma, the build fails and nothing ships.
+
+## D-012 Rotation: KWin reads iio-sensor-proxy directly
+
+* Status: Verified (R-6). Affects Phase 5.
+* KWin 6.7 and 6.8 read the accelerometer from iio-sensor-proxy over D-Bus (`net.hadess.SensorProxy`). Qt Sensors is not in KWin's build. The spec's "include Qt Sensors" note is outdated for KWin. Include `iio-sensor-proxy`; add `qt6-qtsensors` only if another component needs it.
+* KWin's auto-rotate policy per output is Never, InTabletMode (the default) or Always. This matches the plan (rotate in tablet mode, locked in laptop mode).
+* Tablet mode: KWin D-Bus interface `org.kde.KWin.TabletModeManager` on `/org/kde/KWin` (properties `tabletMode`, `tabletModeAvailable`). Manual override key: `kwinrc` group `Input`, key `TabletMode` = `auto`, `on` or `off`. A udev tag `kwin-ignore-tablet-mode` excludes devices from KWin's fallback detection.
+* Kernel fact: `intel-vbtn` only reports `SW_TABLET_MODE` on machines whose DMI chassis type is Convertible (31) or Detachable (32), or on an allow list, and not on dual-accelerometer machines. On some machines the "Intel Virtual Switches" device appears only after the first flip.
+
+## D-013 On-screen keyboard policy
+
+* Status: Verified (R-6). Affects Phase 5.
+* KWin 6.8 has a setting `kwinrc` group `Wayland`, key `VirtualKeyboardMode`: Never, NonMouseInput (default, shows the keyboard when the last input was touch or pen) or AnyInput.
+* Plan: the mode daemon sets Never in laptop mode and NonMouseInput in tablet mode. This meets "only in tablet mode, never while a physical keyboard is in use".
+* Plasma's redesigned on-screen keyboard (full-size layout and more) is planned for Plasma 6.9, expected 23 Feb 2027. Phase 5 should test it when it arrives.
+
+## D-014 Login screen: Plasma Login Manager limits
+
+* Status: Open (Phase 4).
+* Fedora 44 and later ship Plasma Login Manager instead of SDDM, including Kinoite. Reporting at the time said it means giving up custom login themes. Spec 7.8 asks to theme "the login manager the base ships". Phase 4 must check what PLM allows (wallpaper, colors, layout) and design within it. Switching back to SDDM needs evidence that it is at least as reliable.
+
+## D-015 Phase 0 method
+
+* Status: Spec section 13, implemented 18 Dec 2026.
+* Preferred: Joel boots the Fedora KDE Plasma Desktop 45 live USB, installs Claude Code in the live session, and Claude runs the checks with him. Fallback: `tools/hw-audit.sh` asks him the questions itself and writes `HARDWARE_REPORT.md`.
+* Live media: `Fedora-KDE-Desktop-Live-45-1.4.x86_64.iso` (3.3 GiB), written with Fedora Media Writer 5.3.2, which can download it by itself (R-2).
+* The audit script is read-only: it never writes to internal disks, never partitions, never changes firmware or BIOS settings. It writes only to RAM (live home folder) or to a USB stick Joel picks, and installs missing test tools with dnf only inside a live session (RAM).
+
+## D-016 Reports stay public-safe
+
+* Status: Decided 18 Dec 2026.
+* The repo is public (D-003), so `HARDWARE_REPORT.md` holds no serial numbers, service tags, MAC addresses, Wi-Fi names, IP addresses, disk UUIDs or personal files. The raw Windows app list (`windows-apps.csv`) is not committed. Only the work-relevant mapping goes into `APPS_REPORT.md`.
+
+## D-017 Disk layout facts for Phase 3 (preliminary)
+
+* Status: Preliminary, decide in Phase 3 with Joel.
+* The Latitude 3390 2-in-1 can use only one internal drive at a time (one M.2 2280 slot or a 2.5 inch adapter, not both, per Notebookcheck's review). So a dual boot must share one SSD, and "a new SSD with the old Windows SSD kept as a fallback" means swapping drives, not running both.
+* If dual booting (D-009), a 512 GB or larger SSD is strongly recommended. The 3390 supports M.2 SATA and M.2 PCIe NVMe SSDs (Dell manual).
+* Storage mode: Dell's 3390 2-in-1 manual lists AHCI as the default "SATA Operation", but Dell also says many Latitude systems shipped from the factory in "RAID On" mode. Phase 0 checks what Linux actually sees. If the SSD is invisible, do not change the setting until Phase 3, because switching it without preparing Windows first stops Windows from starting.
+
+## D-018 Working name: SulbOS
+
+* Status: Proposed. Joel to confirm in his first reply.
+* All names, logos and strings will live in `branding/` (created in Phase 1) so a rename is one change.
+
+## D-019 Macify, Joel's earlier Windows project
+
+* Status: Decided 18 Dec 2026.
+* Macify's behaviors are treated as a list of things Joel already values, mapped into phases in `docs/FEATURE_PARITY.md`. No Macify code is reused (different platform). Macify uses SF Pro if it is installed; SulbOS will not ship or use SF Pro (spec section 4).
+* If Windows stays on a dual boot (D-009), Macify can keep the Windows side Mac-like.
