@@ -1,0 +1,55 @@
+---
+name: Promote to stable
+# Joel runs this from the Actions tab (phone or PC) to release a tested image to
+# his PC. It moves the "stable" tag to the exact tested image. No rebuild (spec 6.3).
+on:
+  workflow_dispatch:
+    inputs:
+      source_tag:
+        description: 'Tested image tag to release (for example testing-20261220-abc1234)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  promote:
+    name: Move stable to the tested image
+    runs-on: ubuntu-26.04
+    environment: stable
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/sulbos
+    steps:
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
+        with:
+          cosign-release: 'v3.1.5'
+
+      - name: Find the image and check its signature
+        id: find
+        env:
+          SOURCE_TAG: ${{ inputs.source_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid tag"; exit 1; }
+          IMAGE_LC="${IMAGE,,}"
+          digest=$(skopeo inspect --format '{{.Digest}}' "docker://${IMAGE_LC}:${SOURCE_TAG}")
+          ID="https://github.com/${{ github.repository }}/.github/workflows/build.yml@refs/heads/${{ github.event.repository.default_branch }}"
+          ISSUER="https://token.actions.githubusercontent.com"
+          cosign verify --certificate-identity "$ID" --certificate-oidc-issuer "$ISSUER" "${IMAGE_LC}@${digest}" > /dev/null \
+            || cosign verify --new-bundle-format=false --certificate-identity "$ID" --certificate-oidc-issuer "$ISSUER" "${IMAGE_LC}@${digest}" > /dev/null
+          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
+          echo "image=${IMAGE_LC}" >> "$GITHUB_OUTPUT"
+
+      - name: Move the stable tag
+        env:
+          DIGEST: ${{ steps.find.outputs.digest }}
+          IMAGE_LC: ${{ steps.find.outputs.image }}
+        run: |
+          set -euo pipefail
+          skopeo copy --all \
+            --dest-creds "${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}" \
+            "docker://${IMAGE_LC}@${DIGEST}" "docker://${IMAGE_LC}:stable"
+          echo "stable now points to ${IMAGE_LC}@${DIGEST}"

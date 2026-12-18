@@ -6,7 +6,7 @@ It is built on Fedora Atomic (image based, using bootc) with KDE Plasma 6 on Way
 
 ## Status
 
-Phase 0: proving the hardware. Nothing is ready to install yet. Image builds are switched to manual until Phase 1 sets up signing and the quality gates.
+Phase 0 (hardware test) and Phase 1 (build pipeline and safety net). Nothing is ready to install yet. Every image is built and tested in CI before it is published to the `testing` tag; `stable` is set only by the owner.
 
 ## Principles
 

@@ -2,6 +2,13 @@
 
 Plain English notes for Joel. Newest first. Each entry ends with what you must do on your PC.
 
+## 18 December 2026: the build pipeline and safety net work (Phase 1)
+
+* SulbOS now builds automatically on GitHub and is tested in a virtual machine before anything is published: it starts, reaches the login screen, and passes its health check.
+* Updates are tested too: an update installs after a restart, "restore previous version" brings the old one back, and a deliberately broken update is undone by itself.
+* Brave is built in. The automatic updaters of the base system are switched off, so the coming Software Update panel will be the only way updates arrive.
+* What you must do on your PC: no action. Nothing is installed on your PC yet.
+
 ## 18 December 2026: project started (Phase 0 preparation)
 
 * Created the SulbOS project records: the full plan, rules for Claude, progress, decisions, known issues and test checklists.

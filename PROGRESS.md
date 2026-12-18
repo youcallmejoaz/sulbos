@@ -4,9 +4,20 @@ Updated at the end of every session.
 
 ## Current phase
 
-Phase 0: proof on real hardware. Status: kit prepared, waiting for Joel to run it on his Dell.
+Phase 0 (hardware test) waits for Joel's Dell and one USB stick. Phase 1 (pipeline and safety net) runs in parallel in CI virtual machines (D-022).
 
 What Joel must do on his PC right now: no action. Nothing has been installed or changed on it.
+
+Session 2, 18 Dec 2026 (cloud, branch `phase1-pipeline`, merged to `main` for publishing):
+
+* Image `sulbos` on `kinoite-main:45` pinned by digest (Fedora 45, Plasma 6.8.4, kernel 7.3.9, bootc 1.17.1), with Brave (D-010), greenboot with a local-only health check (D-008), Intel video driver, all automatic update timers masked (D-007).
+* CI gates green on run 50334345508: static checks (gate 2), unit tests (gate 3), image build with `bootc container lint` (gate 1), image inspection, VM boot test (gate 4: login screen, health check passed, no failed units), update and rollback test (gate 6: install v1, update to v2, `bootc rollback` back to v1, deliberately broken v3 rolled back by greenboot by itself, 5 boots).
+* Found and fixed: with /boot inside a Btrfs root, staged updates were silently dropped (K-15). Tests now use the real install layout.
+* Publishing: `build.yml` runs all gates, then pushes `testing` tags to GHCR and signs keyless (D-023). `promote.yml` moves `stable` to a tested image when Joel runs it.
+* Plan additions from Joel: `docs/SPEC_ADDITIONS.md` (D-024, D-025), quality rules D-026 to D-028, keyboard D-020, iPad Dock D-021.
+* Joel's hardware from Windows screenshots: i5-8250U, 8 GB, UHD 620, 224 GB SSD (tight for dual boot, 512 GB recommended).
+
+Next for Claude: confirm the first publish and signature; ISO build; then Phase 2 (Software Update, including the signature check in the updater, D-023).
 
 ## Done (with evidence)
 

@@ -1,21 +1,33 @@
 ---
 name: Build container image
+# Publishes the "testing" image after every quality gate passes (spec 6.3).
+# "stable" is only ever set by promote.yml, which Joel runs.
 on:
-  # Automatic builds are switched off until Phase 1 sets up image signing and the
-  # quality gates (see DECISIONS.md and docs/SPEC.md section 12). Run by hand from
-  # the Actions tab only when Phase 1 says so.
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  schedule:
+    - cron: '30 3 * * *'  # daily rebuild for security updates (spec 6.1)
   workflow_dispatch:
 
 env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}-${{ inputs.brand_name}}-${{ inputs.stream_name }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
+  gates:
+    name: Quality gates
+    uses: ./.github/workflows/ci.yml
+
   build_push:
     name: Build and push image
+    needs: gates
     runs-on: ubuntu-26.04
 
     permissions:
@@ -145,8 +157,10 @@ jobs:
         env:
           DIGEST: ${{ steps.push-image.outputs.digest }}
         run: |
-          cosign verify \
-            --certificate-identity "https://github.com/${{ github.repository }}/.github/workflows/build.yml@refs/heads/${{ github.event.repository.default_branch }}" \
-            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-            ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST} > /dev/null
+          ID="https://github.com/${{ github.repository }}/.github/workflows/build.yml@refs/heads/${{ github.event.repository.default_branch }}"
+          ISSUER="https://token.actions.githubusercontent.com"
+          REF="${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
+          # Signed in the older format above; accept either format reader.
+          cosign verify --certificate-identity "$ID" --certificate-oidc-issuer "$ISSUER" "$REF" > /dev/null \
+            || cosign verify --new-bundle-format=false --certificate-identity "$ID" --certificate-oidc-issuer "$ISSUER" "$REF" > /dev/null
           echo "Signature verified for ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
