@@ -149,6 +149,17 @@ for _ in $(seq 1 60); do
 	sleep 5
 done
 if ssh_vm 'pgrep -u sulbostest -x plasmashell >/dev/null'; then echo "PASS test user reached the Plasma desktop"; else echo "FAIL Plasma desktop did not start for the test user"; ui_fail=1; ui_diag; fi
+# The test user starts with KDE's Breeze look, like the Dell's account (ci-testuser-existing.conf),
+# so the SulbOS look must arrive through settings migration 0001 at this first login.
+for _ in $(seq 1 36); do
+	ssh_vm 'grep -qx 0001 /var/home/sulbostest/.local/state/sulbos/migrations.applied 2>/dev/null' && break
+	sleep 5
+done
+if ssh_vm 'grep -qx 0001 /var/home/sulbostest/.local/state/sulbos/migrations.applied && grep -q "plugin=org.sulbos.dock" /var/home/sulbostest/.config/plasma-org.kde.plasma.desktop-appletsrc && [ -d /var/home/sulbostest/.local/state/sulbos/backups/0001 ]'; then
+	echo "PASS SulbOS look reached an existing Breeze user, old settings backed up"
+else
+	echo "FAIL SulbOS look did not reach an existing user"; ui_fail=1
+fi
 sleep 20
 screenshot desktop
 if ssh_vm 'pgrep -u sulbostest -x plasma-welcome >/dev/null'; then echo "FAIL KDE Welcome Center opened by itself"; ui_fail=1; else echo "PASS no KDE Welcome Center window"; fi

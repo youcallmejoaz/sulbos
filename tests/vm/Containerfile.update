@@ -15,6 +15,7 @@ LABEL org.sulbos.whats-new="Test notes for version ${VERSION}"
 RUN --mount=type=bind,source=.,target=/ci \
     install -Dm0644 /ci/ci-autologin.conf /etc/plasmalogin.conf.d/50-ci-autologin.conf && \
     install -Dm0644 /ci/ci-testuser.service /etc/systemd/system/ci-testuser.service && \
+    install -Dm0644 /ci/ci-testuser-existing.conf /etc/systemd/system/ci-testuser.service.d/50-existing-user.conf && \
     install -Dm0644 /ci/ci-registry.conf /etc/containers/registries.conf.d/50-sulbos-ci.conf && \
     kwriteconfig6 --file /etc/xdg/kscreenlockerrc --group Daemon --key Autolock false && \
     kwriteconfig6 --file /etc/xdg/kscreenlockerrc --group Daemon --key LockOnResume false && \
