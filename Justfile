@@ -110,6 +110,10 @@ build $target_image=image_name $tag=default_tag:
     # The version people see in Software Update: Fedora release, build date, build number
     # (for example 45.20261219.12). CI passes SULBOS_VERSION; local builds use .0.
     LABELS+=("--label" "org.opencontainers.image.version=${SULBOS_VERSION:-45.$(date -u +%Y%m%d).0}")
+    # What's New in Software Update: the bullets of the newest CHANGELOG.md entry,
+    # without the "What you must do" line, one per line.
+    WHATS_NEW=$(awk '/^## /{n++} n==1 && /^\* /' CHANGELOG.md | grep -v '^\* What you must do' | sed 's/^\* //' | head -n 8)
+    LABELS+=("--label" "org.sulbos.whats-new=${WHATS_NEW}")
 
     # Image metadata for https://artifacthub.io/ - This is optional but is highly recommended so we all can get a index of all the custom images
     # The metadata by itself is not going to do anything, you choose if you want your image to be on ArtifactHub or not.

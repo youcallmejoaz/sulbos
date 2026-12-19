@@ -14,7 +14,8 @@ Session 3, 18 to 19 Dec 2026 (cloud, branch `phase2-updater`; Phase 4 work on `p
 * Evidence, CI run 50416387366 (commit 6102362): signed image accepted and unsigned image refused (earlier run 50357299478); install v1, update offered and downloaded through the helper, applied at restart (v2), Restore Previous Version through the helper (v1), deliberately broken v3 undone by greenboot by itself; test user reaches the Plasma desktop and the Software Update page opens with the update waiting (screenshot reviewed).
 * Found and fixed in the test setup: Fedora 45's first-start setup wizard (Plasma Setup) signs in its own account, and Plasma locks the screen when idle. Test machines skip both. Real installs keep the wizard, which creates Joel's account.
 * Found and fixed: every build carried the base image's version number, so the page would have offered the version already running. Builds now get 45.<date>.<build number>.
-* Phase 2 exit, still open: What's New notes; pressing the actual Restore button in an automated UI test (the test uses the same helper action the button calls).
+* What's New: each build stores its newest changelog notes in the image; the page shows them before download (checked in the VM test).
+* Phase 2 exit, still open: pressing the actual Restore button in an automated UI test (the test uses the same helper action the button calls).
 * Phase 4 (D-022, D-031) started on its own branch in test machines only: design tokens and generators, colour schemes, fonts, window frame, original app icons, base icon theme with Apple look-alikes removed (full audit), menu bar and Dock layout, SulbOS menu, wallpaper, rounded corners effect. Not in any published image until after the plain install (D-030). Known gaps in K-16.
 
 What Joel must do on his PC right now: no action.

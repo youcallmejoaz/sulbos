@@ -141,6 +141,7 @@ log "Update to version 2 through the Software Update helper"
 build_push 2 0
 helper check | tee "$work/check.json"
 if grep -q 'Version: 45.20990101.2' "$work/check.json"; then echo "PASS update offered with its own version number"; else echo "FAIL update version number not shown"; fail=1; fi
+if grep -q 'Test notes for version 2' "$work/check.json"; then echo "PASS What's New notes read before download"; else echo "FAIL What's New notes missing"; fail=1; fi
 
 log "Software Update page with an update waiting (gate 5 screenshot)"
 for _ in $(seq 1 60); do

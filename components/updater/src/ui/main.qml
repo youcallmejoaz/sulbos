@@ -21,6 +21,7 @@ KCMUtils.SimpleKCM {
     readonly property bool pendingAtRestart: (staged !== null && staged.downloadOnly === false) || status.rollbackQueued === true
     readonly property string newVersion: matchDetail(/Version:\s*(\S+)/)
     readonly property string downloadSize: matchDetail(/Added layers:.*Size:\s*([0-9.]+\s*\S+)/)
+    readonly property string whatsNew: String(check.whatsNew || "")
 
     function matchDetail(re) {
         const m = String(check.details || "").match(re);
@@ -124,6 +125,26 @@ KCMUtils.SimpleKCM {
                             t += (t ? " " : "") + i18n("You are on a metered connection, so this may use paid data.");
                         }
                         return t;
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.smallSpacing
+                    visible: (root.updateAvailable || root.downloaded) && root.whatsNew !== ""
+
+                    Kirigami.Heading {
+                        level: 4
+                        text: i18n("What's New")
+                    }
+                    Repeater {
+                        model: root.whatsNew.split("\n").filter(l => l.trim() !== "")
+                        delegate: QQC2.Label {
+                            required property string modelData
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            text: "• " + modelData
+                        }
                     }
                 }
 

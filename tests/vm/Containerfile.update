@@ -17,6 +17,7 @@ RUN touch /etc/plasma-setup-done && (systemctl disable plasma-setup.service 2>/d
 RUN rm -f /etc/xdg/autostart/org.kde.plasma-welcome.desktop
 # A distinct version per test image, like real builds (45.<date>.<build number>).
 LABEL org.opencontainers.image.version="45.20990101.${VERSION}"
+LABEL org.sulbos.whats-new="Test notes for version ${VERSION}"
 COPY ci-registry.conf /etc/containers/registries.conf.d/50-sulbos-ci.conf
 # Test images are not signed; switch the signature check off on the test machine only.
 RUN sed -i 's/^REQUIRE_SIGNATURE=.*/REQUIRE_SIGNATURE=no/' /etc/sulbos/update.conf

@@ -8,7 +8,7 @@ Plain English notes for Joel. Newest first. Each entry ends with what you must d
 * Every update's signature is checked before it is downloaded. An unsigned image is refused.
 * "Restore Previous Version" brings the version you had before back at the next restart, and a broken update is still undone by itself.
 * Each build now has its own version number (for example 45.20261219.12), so the page never offers the version you already have.
-* Not done yet: the "What's New" notes for each update.
+* Before you download an update, the page shows "What's New": the plain notes for that version, like these.
 * What you must do on your PC: no action. Nothing is installed on your PC yet.
 
 ## 18 December 2026: the build pipeline and safety net work (Phase 1)

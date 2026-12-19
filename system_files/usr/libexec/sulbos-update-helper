@@ -83,8 +83,14 @@ cmd_status() {
 cmd_check() {
 	local out available=false
 	out=$(bootc upgrade --check 2>&1) || { write_state "$(jq -n --arg e "$out" '{verb:"check", ok:false, error:$e}')"; return 1; }
-	if grep -qi 'Update available' <<<"$out"; then available=true; fi
-	write_state "$(jq -n --arg o "$out" --argjson a "$available" '{verb:"check", ok:true, available:$a, details:$o}')"
+	local notes=""
+	if grep -qi 'Update available' <<<"$out"; then
+		available=true
+		# What's New: plain-English notes the build stores in the image's labels (Justfile).
+		notes=$(skopeo inspect --no-tags "docker://$(booted_ref)" 2>/dev/null |
+			jq -r '.Labels["org.sulbos.whats-new"] // ""' 2>/dev/null) || notes=""
+	fi
+	write_state "$(jq -n --arg o "$out" --argjson a "$available" --arg n "$notes" '{verb:"check", ok:true, available:$a, details:$o, whatsNew:$n}')"
 }
 
 cmd_download() {
