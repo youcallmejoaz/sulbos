@@ -170,8 +170,11 @@ def main():
     # monochrome logo for the menu bar
     sym = out / "places" / "symbolic"
     sym.mkdir(parents=True, exist_ok=True)
+    # Plasma recolours symbolic icons through the "current-color-scheme" stylesheet, so the logo
+    # follows the text colour in light and dark (a fixed black would vanish on a dark menu bar).
     mono = (f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="200 200 624 624">'
-            f'{LOGO.format(style=chr(32).join(["fill=\"none\"", "stroke=\"#000\"", "stroke-linecap=\"round\"", "stroke-linejoin=\"round\""]), w=110)}</svg>\n')
+            f'<style id="current-color-scheme">.ColorScheme-Text {{ color:#232629; }}</style>'
+            f'{LOGO.format(style=chr(32).join(["class=\"ColorScheme-Text\"", "fill=\"none\"", "stroke=\"currentColor\"", "stroke-linecap=\"round\"", "stroke-linejoin=\"round\""]), w=110)}</svg>\n')
     for n in ("start-here-symbolic", "start-here-kde-symbolic", "start-here-kde-plasma-symbolic", "distributor-logo-symbolic"):
         (sym / f"{n}.svg").write_text(mono)
     (out / "index.theme").write_text("""[Icon Theme]

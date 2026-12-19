@@ -58,6 +58,10 @@ grep -q "Inter" < <(fc-list) || { echo "Inter font missing after install"; exit 
 # Phase 4 look defaults: merged into /etc/xdg so Fedora's own defaults stay (spec 7.1).
 /ctx/merge-defaults.sh /ctx/defaults
 
+# Live wallpaper (D-037, optional) plays its video with Qt Multimedia.
+dnf5 install -y qt6-qtmultimedia
+[[ -d /usr/lib64/qt6/qml/QtMultimedia ]] || { echo "Qt Multimedia QML module missing"; exit 1; }
+
 # Phase 4 branding (D-036): the system calls itself SulbOS (About This PC, the first-boot wizard).
 # Only the display names change; ID, ID_LIKE and VERSION_ID stay Fedora's so tools keep working.
 sed -i -e 's/^NAME=.*/NAME="SulbOS"/' -e 's/^PRETTY_NAME=.*/PRETTY_NAME="SulbOS 45"/' /usr/lib/os-release

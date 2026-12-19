@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [{ "Name": "SulbOS" }],
+        "Description": "The SulbOS gradient, slowly flowing. Pauses on battery and when a window fills the screen (D-037).",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "org.sulbos.live",
+        "License": "GPL-3.0-or-later",
+        "Name": "SulbOS Live",
+        "Version": "1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

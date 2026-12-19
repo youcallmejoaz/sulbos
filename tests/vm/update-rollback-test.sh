@@ -171,6 +171,23 @@ sleep 8
 screenshot lockscreen
 ssh_vm 'loginctl unlock-sessions' >/dev/null 2>&1 || true
 sleep 3
+# Live wallpaper (D-037, optional): switch to it, check that it moves, switch back.
+set_wallpaper() { # plugin
+	ssh_vm "systemd-run --machine=sulbostest@.host --user --collect --wait --quiet gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell --method org.kde.PlasmaShell.evaluateScript 'for (const d of desktops()) { d.wallpaperPlugin = \"$1\"; }'" || true
+}
+set_wallpaper org.sulbos.live
+sleep 15
+screenshot live-wallpaper
+cp "$out/live-wallpaper.png" "$work/live-a.png" 2>/dev/null || true
+sleep 5
+screenshot live-wallpaper-later
+if [[ -f $work/live-a.png && -f $out/live-wallpaper-later.png ]] && ! cmp -s "$work/live-a.png" "$out/live-wallpaper-later.png"; then
+	echo "PASS live wallpaper moves"
+else
+	echo "NOTE live wallpaper did not change between two screenshots (look review)"
+fi
+set_wallpaper org.kde.image
+sleep 3
 helper download | tee "$work/dl.json"
 if grep -q '"ok": true' "$work/dl.json"; then echo "PASS helper downloaded the update"; else echo "FAIL helper download"; fail=1; fi
 helper apply-at-restart

@@ -285,3 +285,12 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Migration 0001 applies the SulbOS look and layout to an account that has another look or a layout without the SulbOS Dock, keeping light or dark. It replaces the desktop layout, which spec 6.5 allows only when a migration requires it and Joel is told: he gets one notification saying the old settings are saved.
 * Branding with it: the system's display name is SulbOS (About This PC and the first-boot wizard read it); Fedora's ID stays so tools keep working. KDE's Welcome Center no longer opens by itself; SulbOS's What's New in Software Update replaces it.
 * Tests: `tests/tools/test_sulbos_migrate.sh` (new account, account from stock Kinoite, second login, rollback, dark account, failure, wizard account, SulbOS account).
+
+## D-037 Optional live wallpaper: our own small video wallpaper, off by default
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026. Joel's reference Mac had a moving wallpaper; he asked that heavy effects be optional.
+* Decision: `org.sulbos.live` is a Plasma wallpaper plugin (about 90 lines of QML on Qt Multimedia) that loops an original video of the SulbOS gradient slowly flowing, light or dark to match the colours. It is not the default: Joel picks it in Settings > Wallpaper, where it can be turned off again.
+* Saving power: it plays only on mains power unless "Also play on battery" is ticked, and pauses while a maximized or full screen window covers it. If power status is unknown or the video cannot play, it shows the still SulbOS wallpaper. No sound, no network.
+* The videos: drawn by `design/gen/livewallpaper.py` from the same colours as the still wallpaper, 1920 by 1080, 30 frames a second, a 20 second seamless loop, VP9 (decoded by the Dell's Intel graphics). Original artwork, no downloads.
+* Why not "Smart Video Wallpaper Reborn" (maintained, GPL): it runs shell commands from QML on a timer and edits files in the home folder from its settings page, which conflicts with spec 6.5 and the reliability bar. Ours needs neither.
+* Not yet: pausing while the screen is locked; checking the frame budget on the Dell (spec 11).
