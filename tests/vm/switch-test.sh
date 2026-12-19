@@ -78,6 +78,9 @@ ssh_vm '. /etc/os-release; echo "Booted: $PRETTY_NAME"; bootc status 2>&1 | head
 # Joel's account and a file of his, made before the switch.
 ssh_vm 'useradd -m -c "Test Person" person && echo "made on Kinoite" > /var/home/person/keep-me.txt && chown person: /var/home/person/keep-me.txt'
 ssh_vm 'hostnamectl set-hostname joel-dell-test'
+# The test copy enables SSH in its image defaults, which a switch replaces with SulbOS's.
+# Enabling it again here makes it a local setting, which the switch keeps, like any of Joel's.
+ssh_vm 'systemctl enable sshd.service'
 
 echo "== The switch Joel will run"
 ssh_vm "bootc switch $target" 2>&1 | tail -n 15 || { echo "FAIL bootc switch"; exit 1; }
