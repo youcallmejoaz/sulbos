@@ -1,6 +1,6 @@
 # Apps report
 
-Template, created 18 Dec 2026. Every work app Joel needs, matched to a SulbOS plan. Phase 0 fills in the real results.
+Created 18 Dec 2026; Windows list mapped 19 Dec 2026 from Joel's `windows-apps.csv` (101 entries, kept private, not committed). Every work app Joel needs, matched to a SulbOS plan. Personal apps with no bearing on his work are left out of this public file.
 
 How it gets filled in:
 
@@ -53,8 +53,47 @@ These are not in the spec list, but fit the kind of work Joel does. Each one is 
 
 ## Apps from the Windows list
 
-Filled in after Joel shares `windows-apps.csv`.
+Mapped 19 Dec 2026. "Windows side" means the app stays on the Windows half of the dual boot (D-009). Status words as above; "To check" means it is checked on the installed Dell (Phase 3) or in a VM first.
+
+### Work-critical
 
 | Windows app | Used for | SulbOS plan | Status |
 |---|---|---|---|
-| (waiting for the list) | | | |
+| Brave | Main browser | Built into the image (D-010), with Brave Sync from Windows | PASS in CI VM; Dell in Phase 3 |
+| Upwork desktop app | Messages and the hourly time tracker | Messages: Upwork in Brave. Tracked hourly work: Windows side (D-009) | WORKAROUND (dual boot) |
+| Claude (Store app) | Chat, Projects, Cowork | claude.ai as a Brave web app, plus Claude Code in the terminal (D-001) | WORKAROUND (no Fedora desktop app, K-03) |
+| Git, GitHub CLI, Node.js | Development | Homebrew in the home folder (git is in the image) | To check |
+| Microsoft Office Professional Plus 2024 | Word, Excel, PowerPoint files | LibreOffice (Flathub) and Office on the web in Brave; the full Office stays on the Windows side | WORKAROUND |
+| Outlook, Microsoft Teams | Mail and calls | Outlook and Teams on the web as Brave web apps | To check (camera, microphone, screen sharing) |
+| OneDrive | File sync | OneDrive on the web in Brave first; a sync client is a Phase 7 question | WORKAROUND |
+| WhatsApp | Messages | WhatsApp Web as a Brave web app | To check (calls) |
+| CapCut | Video editing | CapCut's web editor in Brave; Kdenlive (Flathub) for local editing; the desktop CapCut stays on the Windows side | WORKAROUND, ask Joel which features he relies on |
+| Clipchamp | Video editing | Clipchamp on the web in Brave | To check |
+| KlingAI, Gemini, Copilot, Grok | AI video and chat tools | Their websites as Brave web apps | To check (large uploads and downloads) |
+| Fathom | Meeting notes | Fathom's web app; its desktop recorder has no Linux version | WORKAROUND, ask Joel how he uses it |
+| Iriun Webcam | Phone as a webcam | Iriun's Linux version, or the phone link (Phase 7) | To check |
+| Spotify, YouTube Music | Music while working | Spotify from Flathub; YouTube Music as a Brave web app | To check |
+| FreeShow | Church presentations | FreeShow's own Linux build | To check |
+| Microsoft Power Automate Desktop | Desktop automation | Windows only; Joel builds automations with Claude Code instead | Windows side |
+
+### Built into SulbOS (Mac-style equivalents)
+
+| Windows app | SulbOS equivalent |
+|---|---|
+| QuickLook | Quick Look built into Files (spec 9, Phase 7) |
+| Photos, Paint, Snipping Tool | Preview (Gwenview), Screenshot (Spectacle) |
+| Notepad, Sticky Notes, To Do | Text Editor; Notes and Reminders (Phase 7) |
+| Calculator, Camera, Sound Recorder, Alarms | KDE equivalents restyled (Phase 7) |
+| Windows Terminal | Terminal (Konsole) |
+| Phone Link, Samsung phone apps (Flow, Continuity, Second Screen, Notes) | SulbOS phone link for Android and iPhone (Phase 7). Samsung Notes has no Linux version |
+| FxSound | Easy Effects from Flathub (sound enhancer) |
+| HWiNFO, Core Temp | System Monitor, and About This PC diagnostics |
+| Windows Security and third-party antivirus | Not needed in the same way: image-based system, signed updates, Flathub sandboxing |
+| Fedora Media Writer | Flathub |
+
+Drivers, codecs, runtimes, Store helpers, games and personal media apps in the list need nothing from SulbOS (codecs are in the image; streaming sites play in Brave).
+
+### Questions for Joel before Phase 3
+
+1. CapCut: which features do you need that the web editor may lack?
+2. Fathom: do you use its desktop recorder, or the bot that joins meetings?
