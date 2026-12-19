@@ -16,6 +16,9 @@ for (var j = 0; j < desktopsArray.length; j++) {
 // Menu bar: top, full width, thin.
 var bar = new Panel;
 bar.location = "top";
+// Plasma only saves a thickness that differs from its built-in 30, and a new panel starts at a
+// larger size, so 30 alone left the bar 52 pixels tall in CI. Set another value first.
+bar.height = 31;
 bar.height = 30;
 bar.lengthMode = "fill";
 bar.floating = false;

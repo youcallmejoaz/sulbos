@@ -50,41 +50,40 @@ def glass_frame(sh, prefix, r, alpha, hi, stroke, square=False):
     def corner(kind):
         def draw(x, y):
             if square:
-                return f'<rect x="{x}" y="{y}" width="{c}" height="{c}" {fill}/>'
+                return ""
             # quarter of a rounded rectangle, arc centre at the inner corner
             if kind == "topleft":
                 p = f"M{x},{y + c} A{c},{c} 0 0 1 {x + c},{y} L{x + c},{y + c} Z"
                 o = f"M{x + .5},{y + c} A{c - .5},{c - .5} 0 0 1 {x + c},{y + .5}"
                 h = f"M{x + 1.5},{y + c} A{c - 1.5},{c - 1.5} 0 0 1 {x + c},{y + 1.5}"
-                return f'<path d="{p}" {fill}/><path d="{o}" {line}/><path d="{h}" {hl}/>'
+                return f'<path d="{o}" {line}/><path d="{h}" {hl}/>'
             if kind == "topright":
                 p = f"M{x},{y} A{c},{c} 0 0 1 {x + c},{y + c} L{x},{y + c} Z"
                 o = f"M{x},{y + .5} A{c - .5},{c - .5} 0 0 1 {x + c - .5},{y + c}"
                 h = f"M{x},{y + 1.5} A{c - 1.5},{c - 1.5} 0 0 1 {x + c - 1.5},{y + c}"
-                return f'<path d="{p}" {fill}/><path d="{o}" {line}/><path d="{h}" {hl}/>'
+                return f'<path d="{o}" {line}/><path d="{h}" {hl}/>'
             if kind == "bottomleft":
                 p = f"M{x},{y} A{c},{c} 0 0 0 {x + c},{y + c} L{x + c},{y} Z"
                 o = f"M{x + .5},{y} A{c - .5},{c - .5} 0 0 0 {x + c},{y + c - .5}"
-                return f'<path d="{p}" {fill}/><path d="{o}" {line}/>'
+                return f'<path d="{o}" {line}/>'
             p = f"M{x + c},{y} A{c},{c} 0 0 1 {x},{y + c} L{x},{y} Z"
             o = f"M{x + c - .5},{y} A{c - .5},{c - .5} 0 0 1 {x},{y + c - .5}"
-            return f'<path d="{p}" {fill}/><path d="{o}" {line}/>'
+            return f'<path d="{o}" {line}/>'
         return draw
 
     sh.el(f"{prefix}topleft", c, c, corner("topleft"))
     sh.el(f"{prefix}topright", c, c, corner("topright"))
     sh.el(f"{prefix}bottomleft", c, c, corner("bottomleft"))
     sh.el(f"{prefix}bottomright", c, c, corner("bottomright"))
-    sh.el(f"{prefix}top", 10, c, lambda x, y: f'<rect x="{x}" y="{y}" width="10" height="{c}" {fill}/>'
-          f'<rect x="{x}" y="{y}" width="10" height="1" {line.replace("fill=\"none\" stroke", "fill").replace("stroke-opacity", "fill-opacity")}/>'
+    sh.el(f"{prefix}top", 10, c, lambda x, y: f'<rect x="{x}" y="{y}" width="10" height="1" {line.replace("fill=\"none\" stroke", "fill").replace("stroke-opacity", "fill-opacity")}/>'
           f'<rect x="{x}" y="{y + 1}" width="10" height="1" fill="#ffffff" fill-opacity="{hi}"/>')
-    sh.el(f"{prefix}bottom", 10, c, lambda x, y: f'<rect x="{x}" y="{y}" width="10" height="{c}" {fill}/>'
-          f'<rect x="{x}" y="{y + c - 1}" width="10" height="1" {line.replace("fill=\"none\" stroke", "fill").replace("stroke-opacity", "fill-opacity")}/>')
-    sh.el(f"{prefix}left", c, 10, lambda x, y: f'<rect x="{x}" y="{y}" width="{c}" height="10" {fill}/>'
-          f'<rect x="{x}" y="{y}" width="1" height="10" {line.replace("fill=\"none\" stroke", "fill").replace("stroke-opacity", "fill-opacity")}/>')
-    sh.el(f"{prefix}right", c, 10, lambda x, y: f'<rect x="{x}" y="{y}" width="{c}" height="10" {fill}/>'
-          f'<rect x="{x + c - 1}" y="{y}" width="1" height="10" {line.replace("fill=\"none\" stroke", "fill").replace("stroke-opacity", "fill-opacity")}/>')
+    sh.el(f"{prefix}bottom", 10, c, lambda x, y: f'<rect x="{x}" y="{y + c - 1}" width="10" height="1" {line.replace("fill=\"none\" stroke", "fill").replace("stroke-opacity", "fill-opacity")}/>')
+    sh.el(f"{prefix}left", c, 10, lambda x, y: f'<rect x="{x}" y="{y}" width="1" height="10" {line.replace("fill=\"none\" stroke", "fill").replace("stroke-opacity", "fill-opacity")}/>')
+    sh.el(f"{prefix}right", c, 10, lambda x, y: f'<rect x="{x + c - 1}" y="{y}" width="1" height="10" {line.replace("fill=\"none\" stroke", "fill").replace("stroke-opacity", "fill-opacity")}/>')
     sh.el(f"{prefix}center", 10, 10, lambda x, y: f'<rect x="{x}" y="{y}" width="10" height="10" {fill}/>')
+    # The glass fill is painted once under the whole frame and cut to shape by the mask, so
+    # the nine pieces never overlap or leave hairline seams (KSvg "compose over border").
+    sh.el(f"{prefix}hint-compose-over-border", 1, 1, lambda x, y: "")
 
 
 def mask_frame(sh, prefix, r, square=False):
@@ -97,9 +96,9 @@ def mask_frame(sh, prefix, r, square=False):
         "bottomright": lambda x, y: (f'<path d="M{x + c},{y} A{c},{c} 0 0 1 {x},{y + c} L{x},{y} Z" {k}/>' if not square else f'<rect x="{x}" y="{y}" width="{c}" height="{c}" {k}/>'),
     }
     for pos, fn in shapes.items():
-        sh.el(f"{prefix}mask-{pos}", c, c, fn)
+        sh.el(f"mask-{prefix}{pos}", c, c, fn)
     for pos, (w, h) in {"top": (10, c), "bottom": (10, c), "left": (c, 10), "right": (c, 10), "center": (10, 10)}.items():
-        sh.el(f"{prefix}mask-{pos}", w, h, lambda x, y, w=w, h=h: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {k}/>')
+        sh.el(f"mask-{prefix}{pos}", w, h, lambda x, y, w=w, h=h: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {k}/>')
 
 
 def shadow_frame(sh, r, size, alpha):
