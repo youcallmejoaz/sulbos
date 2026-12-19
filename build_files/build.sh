@@ -58,5 +58,13 @@ grep -q "Inter" < <(fc-list) || { echo "Inter font missing after install"; exit 
 # Phase 4 look defaults: merged into /etc/xdg so Fedora's own defaults stay (spec 7.1).
 /ctx/merge-defaults.sh /ctx/defaults
 
+# Phase 4 branding (D-036): the system calls itself SulbOS (About This PC, the first-boot wizard).
+# Only the display names change; ID, ID_LIKE and VERSION_ID stay Fedora's so tools keep working.
+sed -i -e 's/^NAME=.*/NAME="SulbOS"/' -e 's/^PRETTY_NAME=.*/PRETTY_NAME="SulbOS 45"/' /usr/lib/os-release
+grep -q '^NAME="SulbOS"' /usr/lib/os-release || { echo "os-release not branded"; exit 1; }
+# KDE's Welcome Center opens on first login and after Plasma updates, branded KDE.
+# SulbOS shows its own What's New in Software Update instead (spec 6.3).
+rm -f /etc/xdg/autostart/org.kde.plasma-welcome.desktop
+
 # Record what is enabled, for the CI log
 systemctl list-unit-files --type=timer --no-pager || true

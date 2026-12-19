@@ -153,6 +153,7 @@ sleep 20
 screenshot desktop
 echo "-- desktop shell messages (look review)"
 ssh_vm 'ls /usr/share/plasma/plasmoids/ | grep -i sulbos; journalctl -M sulbostest@.host --user -b --no-pager 2>/dev/null | grep -iE "sulbos|logomenu|qml|plasmoid|applet" | tail -n 40' || true
+ssh_vm 'echo "-- settings migrations for the test user"; cat /home/sulbostest/.local/state/sulbos/migrations.applied 2>&1; journalctl -M sulbostest@.host --user -b --no-pager 2>/dev/null | grep -i "sulbos-migrate" | tail -n 5' || true
 ssh_vm 'systemd-run --machine=sulbostest@.host --user --unit=ci-kcm --collect kcmshell6 kcm_sulbos_update' || true
 sleep 20
 screenshot software-update
