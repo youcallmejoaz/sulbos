@@ -72,6 +72,7 @@ check "graphical target reached" 'systemctl is-active graphical.target'
 check "OS updater timers masked" '[ "$(systemctl is-enabled rpm-ostreed-automatic.timer)" = masked ]'
 check "Brave runs" 'brave-browser --version'
 check "start menu shown at every start (D-039)" 'grep -q "^set timeout=5" /boot/grub2/custom.cfg'
+ssh_vm 'echo "-- start menu service"; journalctl -b -u sulbos-boot-menu.service --no-pager | tail -n 15; findmnt -no OPTIONS /boot' || true
 check "Wi-Fi power saving off (K-21)" 'NetworkManager --print-config 2>/dev/null | grep -Eq "wifi.powersave ?= ?2"'
 
 # Software Update only accepts SulbOS-signed images (D-023): check with the real
