@@ -78,6 +78,7 @@ ssh_vm '. /etc/os-release; echo "Booted: $PRETTY_NAME"; bootc status 2>&1 | head
 # Joel's account and a file of his, made before the switch.
 ssh_vm 'useradd -m -c "Test Person" person && echo "made on Kinoite" > /var/home/person/keep-me.txt && chown person: /var/home/person/keep-me.txt'
 ssh_vm 'hostnamectl set-hostname joel-dell-test'
+ssh_vm 'echo "-- failed services on stock Kinoite"; systemctl --failed --no-pager' || true
 # The test copy enables SSH in its image defaults, which a switch replaces with SulbOS's.
 # A second, local "wants" link is Joel-style local setting, which the switch keeps.
 ssh_vm 'systemctl add-wants graphical.target sshd.service && ls -l /etc/systemd/system/graphical.target.wants/'
@@ -97,7 +98,9 @@ check "computer name kept" ssh_vm 'test "$(hostname)" = joel-dell-test'
 check "login screen running" ssh_vm 'systemctl is-active display-manager.service >/dev/null'
 check "no failed services" ssh_vm 'test -z "$(systemctl --failed --no-legend --plain)"'
 check "Kinoite kept as the previous version (one-step rollback)" ssh_vm 'bootc status --json | grep -q "rollback" && bootc status 2>&1 | grep -qi kinoite'
-ssh_vm 'systemctl --failed --no-pager; journalctl -b -p err --no-pager | tail -n 30' || true
+ssh_vm 'systemctl --failed --no-pager; for u in $(systemctl --failed --no-legend --plain | cut -d" " -f1); do echo "-- $u"; systemctl cat "$u" 2>&1 | head -n 30; journalctl -b -u "$u" --no-pager | tail -n 20; done; ls -l /dev/mcelog 2>&1; journalctl -b -p err --no-pager | tail -n 30' || true
+echo "-- same check on stock Kinoite is in the first boot log above"
+
 
 if ((fail)); then echo "Install-path test: FAIL"; exit 1; fi
 echo "Install-path test: PASS"
