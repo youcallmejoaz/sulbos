@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "SulbOS" }],
+        "Category": "",
+        "Description": "SulbOS: menu bar on top, Dock at the bottom, SulbOS colours, icons and window frame.",
+        "Id": "org.sulbos.desktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "SulbOS",
+        "Version": "1"
+    },
+    "X-Plasma-APIVersion": "2"
+}

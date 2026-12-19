@@ -1,0 +1,94 @@
+--- a/LockScreenUi.qml
++++ b/LockScreenUi.qml
+@@ -24,6 +24,7 @@
+ 
+ import org.kde.plasma.private.sessions
+ import org.kde.breeze.components
++import org.kde.plasma.clock as PlasmaClock
+ 
+ Item {
+     id: lockScreenUi
+@@ -240,6 +241,10 @@
+ 
+         WallpaperFader {
+             anchors.fill: parent
++            // SulbOS (D-033): dim the frosted wallpaper slightly instead of washing it out to
++            // white (Breeze brightens it for light colour schemes), so the white clock reads.
++            Kirigami.Theme.inherit: false
++            Kirigami.Theme.backgroundColor: "#1d1d1f"
+             state: lockScreenRoot.uiVisible ? "on" : "off"
+             mainStack: mainStack
+             footer: footer
+@@ -268,13 +273,40 @@
+             }
+         }
+ 
+-        Clock {
++        // SulbOS (D-033): date above a large time, near the top, like a phone lock screen.
++        ColumnLayout {
+             id: clock
+             property Item shadow: clockShadow
+-            visible: y > 0 && config.alwaysShowClock
++            visible: config.alwaysShowClock
+             anchors.horizontalCenter: parent.horizontalCenter
+-            y: (mainBlock.userList.y + mainStack.y)/2 - height/2
+-            Layout.alignment: Qt.AlignBaseline
++            y: lockScreenRoot.height * 0.08
++            spacing: 0
++
++            PlasmaComponents3.Label {
++                text: Qt.formatDate(sulbosTime.dateTime, "ddd d MMM")
++                textFormat: Text.PlainText
++                font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 2.2)
++                font.weight: Font.DemiBold
++                color: "white"
++                Layout.alignment: Qt.AlignHCenter
++            }
++            PlasmaComponents3.Label {
++                text: Qt.formatTime(sulbosTime.dateTime, Qt.locale(), Locale.ShortFormat)
++                textFormat: Text.PlainText
++                font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 11)
++                font.weight: Font.DemiBold
++                font.letterSpacing: -4.0
++                font.features: Object.assign({}, Kirigami.Theme.defaultFont.features, { "tnum": 1 })
++                color: "white"
++                opacity: 0.92
++                renderType: Text.NativeRendering
++                Layout.alignment: Qt.AlignHCenter
++                Layout.topMargin: -Kirigami.Units.gridUnit
++            }
++            PlasmaClock.Clock {
++                id: sulbosTime
++                trackSeconds: false
++            }
+         }
+ 
+         ListModel {
+@@ -302,13 +334,26 @@
+             }
+         }
+ 
++        // SulbOS (D-033): a small picture, like macOS (Plasma's is 7 grid units). Kept outside
++        // MainBlock, whose default property does not take a Binding (the lock screen fell back
++        // to the plain built-in locker when it sat inside).
++        Binding {
++            target: mainBlock.userList.currentItem
++            property: "faceSize"
++            value: Kirigami.Units.gridUnit * 4
++            when: mainBlock.userList.currentItem !== null
++        }
++
+         StackView {
+             id: mainStack
+             anchors {
+                 left: parent.left
+                 right: parent.right
+             }
+-            height: lockScreenRoot.height + Kirigami.Units.gridUnit * 3
++            // SulbOS (D-033): picture, name and password sit lower, below the large clock, like macOS.
++            // The whole block moves (not just its picture), so Sleep and Switch User stay on screen.
++            y: Math.round(lockScreenRoot.height * 0.24)
++            height: lockScreenRoot.height - y + Kirigami.Units.gridUnit * 3
+             focus: true //StackView is an implicit focus scope, so we need to give this focus so the item inside will have it
+ 
+             // this isn't implicit, otherwise items still get processed for the scenegraph

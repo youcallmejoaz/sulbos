@@ -2,6 +2,16 @@
 
 Plain English notes for Joel. Newest first. Each entry ends with what you must do on your PC.
 
+## 19 December 2026: the Mac look
+
+* A thin see-through menu bar at the top with the SulbOS menu, the app's name and menus, Wi-Fi, battery, sound and the clock.
+* A glass Dock at the bottom with your apps and the Trash.
+* Calendar and weather widgets on the desktop. Type your city once in the weather widget.
+* New colours, window frames, icons and the Inter font everywhere. Settings offers SulbOS light and dark.
+* A new lock screen with the date and a large clock. Its picture, name and password field still get a small fix in the next update.
+* Your old desktop settings are saved first, and come back if you go back to the previous version.
+* What you must do on your PC: install it from Software Update, then restart.
+
 ## 19 December 2026: start menu with Windows, steadier Wi-Fi
 
 * When your PC starts, a menu now shows for 5 seconds with SulbOS and Windows on it. If you do nothing, SulbOS starts.

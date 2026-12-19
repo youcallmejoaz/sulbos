@@ -1,0 +1,46 @@
+# SulbOS defaults (spec 7.6). User choices in ~/.config/kwinrc win.
+# Window frame: SulbOS Aurorae theme (design/gen/aurorae.py), buttons on the left
+# like macOS: close, minimize, zoom.
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__sulbos-light
+ButtonsOnLeft=XIA
+ButtonsOnRight=
+
+# Rounded corners on all four sides, matching design/tokens.json radius.window.
+# The window frame draws the outline; the effect draws the one soft shadow, so the
+# shadow follows the rounded corners (design/tokens.json shadow.window_*).
+[Plugins]
+kwin4_effect_shapecornersEnabled=true
+# Spec 7.6: minimize with Magic Lamp, open and close with Scale.
+magiclampEnabled=true
+squashEnabled=false
+scaleEnabled=true
+fadeEnabled=false
+
+[Round-Corners]
+Size=16
+InactiveCornerRadius=16
+OutlineThickness=0
+InactiveOutlineThickness=0
+SecondOutlineThickness=0
+InactiveSecondOutlineThickness=0
+UseNativeDecorationShadows=false
+ShadowSize=60
+InactiveShadowSize=30
+ActiveShadowAlpha=97
+InactiveShadowAlpha=51
+
+# Spec 7.4: app switcher on Alt+Tab with large icons.
+[TabBox]
+LayoutName=big_icons
+
+# The Meta (Windows) key alone opens Search, as there is no app launcher menu (spec 7.4).
+[ModifierOnlyShortcuts]
+Meta=org.kde.krunner,/App,,toggleDisplay
+
+# Frosted glass behind the menu bar, Dock and popups (spec 7.1). Strength 8 of 15 stays
+# smooth on the reference UHD 620; Settings can lower it (D-027).
+[Effect-blur]
+BlurStrength=8
+NoiseStrength=2

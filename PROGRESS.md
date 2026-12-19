@@ -14,7 +14,7 @@ Phase 3 on the Dell, 19 Dec 2026: Joel switched the Dell from Fedora Kinoite to 
 
 What Joel must do on his PC right now: Update when prompted (Software Update, Update Now, restart).
 
-Phase 4 (branch `phase4-prep`): one full review against macOS Tahoe and one batch of fixes (commit 121921e); this branch now runs a screenshot-only preview test. Screenshots go to Joel only after they are checked against macOS.
+Phase 4 (the Mac look), 19 Dec 2026: two preview runs on branch `phase4-prep` against macOS Tahoe and Joel's Mac photos (runs 50484815500 and 50490214735; side by sides in `screenshots/preview-2` in the project files). Root causes fixed: 52 px menu bar (D-040), tray extras, splash, lock screen falling back to Plasma's plain locker, Settings page icons, Breeze themes in Quick Settings. Joel saw the side by sides and said "Release it now" at 14:04 UTC, knowing the lock screen picture, name colour and spacing still need a fix (K-16, next update). Merged to `main`; the update test now starts from an existing user with KDE's Breeze look so the look must arrive through migration 0001, as on the Dell. Next: publish to stable once the gates pass, then the lock screen fix (stashed in the `phase4-prep` worktree: Complementary colours dark like Breeze).
 
 Session 4, 19 Dec 2026 (Claude Code inside the Fedora KDE 45 live USB session on Joel's Dell; one-stick path, files in RAM under ~/Downloads/sulbos-main):
 
@@ -36,6 +36,17 @@ Session 3, 18 to 19 Dec 2026 (cloud, branch `phase2-updater`; Phase 4 work on `p
 * Phase 4 (D-022, D-031) started on its own branch in test machines only: design tokens and generators, colour schemes, fonts, window frame, original app icons, base icon theme with Apple look-alikes removed (full audit), menu bar and Dock layout, SulbOS menu, wallpaper, rounded corners effect. Not in any published image until after the plain install (D-030). Known gaps in K-16.
 
 What Joel must do on his PC right now: no action.
+
+Session 3, continued 19 Dec 2026 (branch `phase4-prep`, after Joel's review of the first look and his photos of a current Mac):
+
+* Glass style (frosted rounded Dock, clear menu bar, frosted popups and widgets, soft shadows); our own Dock applet with dots under open apps (D-032); bold app name in the menu bar.
+* Lock screen like his photo: date over a large time near the top, picture and password low (D-033, a zero-fuzz patch that fails the build if Plasma changes the file).
+* Frosted Files sidebar and menus with the Darkly widget style from a pinned commit (D-034).
+* Calendar and our own weather widget on the desktop (D-035); login screen wallpaper.
+* Settings migrations (spec 6.5, D-036): the look reaches an existing account (Joel's, made on stock Kinoite) with a backup and an automatic undo on rollback. Unit tests pass (`tests/tools/test_sulbos_migrate.sh`, 13 checks). System name SulbOS; KDE Welcome Center no longer opens by itself.
+* Optional live wallpaper (D-037), off by default, pauses on battery and behind full windows.
+* CI: QML and desktop file checks inside the built image (gate 2).
+* Evidence still owed: the phase4 CI run with screenshots of all of the above (in progress at the end of this session).
 
 Session 2, 18 Dec 2026 (cloud, branch `phase1-pipeline`, merged to `main` for publishing):
 

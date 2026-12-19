@@ -1,4 +1,0 @@
-# Test machines only: no automatic screen lock, so screenshots show the desktop.
-[Daemon]
-Autolock=false
-LockOnResume=false

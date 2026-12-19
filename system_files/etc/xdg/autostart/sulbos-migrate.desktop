@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SulbOS settings update
+Comment=Applies SulbOS settings changes for this user after an update (backs up first)
+Exec=/usr/libexec/sulbos-migrate
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

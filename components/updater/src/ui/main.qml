@@ -44,12 +44,14 @@ KCMUtils.SimpleKCM {
             }
             ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
+                // The window title already says Software Update; name the system, like macOS.
                 Kirigami.Heading {
                     level: 1
-                    text: i18n("Software Update")
+                    text: i18n("SulbOS")
                 }
                 QQC2.Label {
-                    text: root.currentVersion !== "" ? i18n("SulbOS %1", root.currentVersion) : i18n("SulbOS")
+                    text: root.currentVersion !== "" ? i18n("Version %1", root.currentVersion) : ""
+                    visible: text !== ""
                     opacity: 0.8
                 }
             }

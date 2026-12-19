@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "SulbOS",
+    "Name": "SulbOS",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "SulbOS"
+      }
+    ]
+  }
+}

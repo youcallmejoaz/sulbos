@@ -26,7 +26,7 @@ jobs:
 
       - name: Shell scripts (shellcheck)
         run: |
-          mapfile -t files < <(git ls-files '*.sh' 'build_files/*' 'system_files/etc/greenboot/check/*')
+          mapfile -t files < <(git ls-files '*.sh' 'system_files/etc/greenboot/check/*')
           printf '%s\n' "${files[@]}"
           shellcheck -S style "${files[@]}"
 
@@ -44,6 +44,9 @@ jobs:
           sudo apt-get install -y -q gawk >/dev/null
           mkdir -p "$RUNNER_TEMP/gawk" && ln -sf "$(command -v gawk)" "$RUNNER_TEMP/gawk/awk"
           PATH="$RUNNER_TEMP/gawk:$PATH" bash tests/tools/test_hw_audit.sh
+
+      - name: Theme files match the design tokens
+        run: bash design/gen/check.sh
 
   image:
     name: Build image, inspect and boot test
@@ -78,10 +81,30 @@ jobs:
           sudo tests/image/inspect.sh localhost/sulbos:ci | tee inspect.log
           grep -q "INSPECT DONE" inspect.log
 
+      - name: QML and desktop files (gate 2), checked inside the image with its exact Qt
+        run: |
+          mapfile -t qml < <(git ls-files 'system_files/*.qml' 'components/*.qml')
+          mapfile -t desk < <(git ls-files 'system_files/*.desktop')
+          printf '%s\n' "${qml[@]}" "${desk[@]}"
+          sudo podman run --rm -v "$PWD:/src:ro" -w /src localhost/sulbos:ci bash -c '
+            set -euo pipefail
+            dnf5 install -y -q qt6-qtdeclarative-devel desktop-file-utils >/dev/null
+            # Errors fail the build; style warnings are printed but allowed (-W -1).
+            for f in "$@"; do
+              case $f in
+                *.qml) /usr/lib64/qt6/bin/qmllint -W -1 -I /usr/lib64/qt6/qml "$f" ;;
+                *.desktop) desktop-file-validate "$f" ;;
+              esac
+              echo "ok $f"
+            done' _ "${qml[@]}" "${desk[@]}"
+
       - name: Update and rollback test (gate 6)
         if: always() && steps.build.outcome == 'success'
         timeout-minutes: 120
-        run: sudo tests/vm/update-rollback-test.sh localhost/sulbos:ci "$PWD/vm-results"
+        # Look work on the Phase 4 branch only needs the screenshots; main always runs the full test.
+        env:
+          SULBOS_PREVIEW: ${{ github.ref_name == 'phase4-prep' && '1' || '' }}
+        run: sudo --preserve-env=SULBOS_PREVIEW tests/vm/update-rollback-test.sh localhost/sulbos:ci "$PWD/vm-results"
 
       - name: VM boot test (gate 4)
         if: always() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[skip boot test]')

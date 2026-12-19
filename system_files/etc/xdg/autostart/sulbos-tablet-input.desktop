@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SulbOS tablet mode keyboard
+Comment=Turns the built-in keyboard and touchpad off while the laptop is in tablet mode
+Exec=/usr/libexec/sulbos-tablet-input
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=1

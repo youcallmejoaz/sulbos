@@ -237,9 +237,88 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Reason: it proves the update system on the real laptop before anything visual depends on it, and Windows stays on the PC either way (D-009).
 * Phase 3 still needs what the spec requires first: Phase 0 passed with Joel's agreement, Phase 2's exit (updates and both rollbacks proven in a VM), and his work-critical apps checked (spec section 10, `APPS_REPORT.md`).
 
+## D-031 Phase 4 building blocks: generated from the design tokens, original artwork
+
+* Status: Built on branch `phase4-prep` (18 Dec 2026), in test machines only (D-022). Not in the published image until after the plain install (D-030) and Joel's thumbs up on screenshots.
+* Design tokens: `design/tokens.json` is the single source (spec 7.1). Generators in `design/gen/` write the colour schemes, the window frame, the app icons and the wallpaper. CI fails if the committed files differ from what the tokens produce.
+* Window frame: KDE's stock Aurorae engine with our own SVG artwork (rounded top corners, soft gradient shadow, colored circle buttons on the left). Chosen over Klassy and other compiled decorations because Aurorae ships with KWin, so a Plasma update cannot break the build. Limits in `KNOWN_ISSUES.md` K-16.
+* Icons: our own app icons for the apps Joel sees first (Files, Settings, Store, Software Update, Mail, Calendar, Calculator, Terminal, Text Editor, Screenshot, Photos, Documents, Trash, the SulbOS logo), on top of the MacTahoe icon theme at a pinned commit. A by-eye audit of all 1,382 MacTahoe app icons found dozens that copy Apple's own (Finder, System Settings, App Store, Photos, Preview, Mail, Music, Maps, Reminders, Wallet, Pages, Numbers, Keynote, Xcode, an Apple logo on a Mac and more), so its app icons and device pictures are not shipped at all; only its folder, file-type, action, status and settings icons are, minus three settings tiles that copy Apple marks (D-011, spec section 4).
+* Fonts: Inter for the interface, JetBrains Mono for code, from Fedora's packages.
+* Layout: our global theme `org.sulbos.desktop` sets a full-width menu bar on top and a floating Dock sized to its apps. System defaults are merged into Fedora's `/etc/xdg` files rather than replacing them.
+* Wallpaper: original liquid gradients, light and dark, drawn by `design/gen/wallpaper.py`.
+
+## D-032 Dock: our own small applet on Plasma's task model
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026, after Joel's review of the first screenshots (he wants Mac-level polish on first open).
+* Decision: the Dock uses `org.sulbos.dock`, a QML applet on Plasma's own task model (the model the stock task manager uses), instead of the stock icons-only task manager.
+* Reason: spec 7.3 requires running-indicator dots. In Plasma 6.8.4 the stock task manager draws its indicator as part of each task's background frame, so it can only be a stretched bar; a centred dot is not possible with a style (checked in plasma-desktop v6.8.4 `applets/taskmanager`). Spec 7.3 allows a replacement when stock cannot meet the list.
+* Kept from stock: launching, window activation, grouping, pinned launchers and their order (the task model does this). Ours: drawing, dots, launch bounce, right-click menu (Open or New Window, Keep in Dock or Remove from Dock, Quit).
+* Still to do: drag to reorder and drag out to remove, recent apps section, notification badges, magnification option. Tracked in `KNOWN_ISSUES.md` K-16.
+
+## D-033 Lock screen layout: one small patch to Plasma's own lock screen file, checked at build time
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026, after Joel shared a photo of a current Mac lock screen as the bar.
+* Decision: the lock screen keeps Plasma's own lock screen (kscreenlocker, its password handling and its user switcher). We change only the layout: the date sits above a large time near the top, and the round picture, name and password field sit low on the screen, like a phone. This is a 60 line patch (`build_files/patches/lockscreen-layout.patch`) applied to `LockScreenUi.qml` from the Plasma shell package at image build time.
+* Reason: in Plasma 6.8 the lock screen layout lives in the shell package, not in a theme, so a theme cannot move the clock. Writing our own lock screen would mean handling passwords ourselves, which is a security risk with no benefit. The patch is applied with zero fuzz: if a Plasma update changes the file, the image build fails and nothing ships until the patch is redone, so a half-applied layout can never reach the PC.
+* Not forking Plasma: one file's layout is overridden in the image; the code stays Plasma's.
+* Update 19 Dec 2026 (CI screenshots): Plasma's lock screen brightens the frosted wallpaper for light colour schemes, which turned it almost white and hid the white clock. The patch now dims it slightly instead. Moving only the picture block (a transform) did not take effect in CI, so the patch now moves the whole block that holds the picture, password, Sleep and Switch User, which keeps every button on screen. The picture is smaller (4 grid units instead of 7), like macOS.
+
+## D-034 Frosted app sidebars: the Darkly widget style
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026, from Joel's reference photo (translucent Finder and Settings sidebars).
+* Decision: SulbOS uses Darkly (github.com/Bali10050/Darkly, GPL-2.0-or-later, maintained, last change 13 Dec 2026) as the Qt widget style, built from a pinned commit against the image's exact Qt and KDE Frameworks. Settings: Files sidebar at 55 percent opacity and menus at 82 percent, both blurred by KWin, corner radius 10.
+* Reason: Breeze, the stock style, draws every sidebar opaque. Darkly is a maintained fork of Breeze that adds translucent, blurred sidebars and menus, so app layouts and behaviour stay Breeze's. Its own window frame, colours and desktop style are not built or are removed; SulbOS keeps its own (D-031).
+* Alternatives: Kvantum (themes every widget from SVG; heavier and its translucency is per theme, not per sidebar); writing our own style (too much code to keep working).
+* Limits: only Qt widget apps (Files, Text Editor and most KDE apps) get the frosted sidebar. Settings and other Kirigami apps keep a solid sidebar for now. Transparency costs some graphics work, so the "Reduce transparency" switch (spec 9) will set these back to opaque; to check against the spec 11 frame budget in the VM.
+
+## D-035 Desktop widgets: Plasma's calendar and our own small weather widget
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026, from Joel's reference photo (calendar and weather on the desktop).
+* Decision: a new user's desktop gets Plasma's own calendar widget and `org.sulbos.weather`, top left under the menu bar, both on the SulbOS glass style.
+* Reason for our own weather widget: Plasma's weather widget opens empty until a weather provider and station are picked in its settings, which reads as broken on first open. Ours asks for a city right on the widget, then shows the temperature, the condition, and today's high and low, refreshing every 30 minutes. Right-click offers Change City and Celsius or Fahrenheit.
+* Data: Open-Meteo (open-meteo.com), free, no account and no key. Only the chosen city's coordinates are sent, and only to get the forecast. No location detection, no other data, nothing stored outside the widget's own settings. This is a user feature, not telemetry.
+* Limits: if Open-Meteo is unreachable the widget says so with a Try Again button. A fuller Weather app is Phase 7 work.
+
+## D-036 Bringing the look to an existing account: versioned settings migrations
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026.
+* Problem: the Mac look reaches the Dell as an update after the plain install (D-030), and the account is made by Fedora's installer and first-boot wizard before SulbOS is on the PC (D-029). Image updates change `/usr` only. Plasma runs the SulbOS layout script only for brand new accounts, and the first-boot wizard applies Breeze to the account it makes. Without a migration, Joel would update and still see the stock taskbar.
+* Decision: `sulbos-migrate` runs at each login, after the desktop starts (spec 6.5). Migrations are numbered files in `/usr/share/sulbos/migrations`. Before one runs, every file it may touch is copied to `~/.local/state/sulbos/backups/<number>/`. If it fails, the copies are put back. If the OS is rolled back to a version without that migration, the copies are put back and the record removed, so the settings match the OS again.
+* Migration 0001 applies the SulbOS look and layout to an account that has another look or a layout without the SulbOS Dock, keeping light or dark. It replaces the desktop layout, which spec 6.5 allows only when a migration requires it and Joel is told: he gets one notification saying the old settings are saved.
+* Branding with it: the system's display name is SulbOS (About This PC and the first-boot wizard read it); Fedora's ID stays so tools keep working. KDE's Welcome Center no longer opens by itself; SulbOS's What's New in Software Update replaces it.
+* Tests: `tests/tools/test_sulbos_migrate.sh` (new account, account from stock Kinoite, second login, rollback, dark account, failure, wizard account, SulbOS account).
+
+## D-037 Optional live wallpaper: our own small video wallpaper, off by default
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026. Joel's reference Mac had a moving wallpaper; he asked that heavy effects be optional.
+* Decision: `org.sulbos.live` is a Plasma wallpaper plugin (about 90 lines of QML on Qt Multimedia) that loops an original video of the SulbOS gradient slowly flowing, light or dark to match the colours. It is not the default: Joel picks it in Settings > Wallpaper, where it can be turned off again.
+* Saving power: it plays only on mains power unless "Also play on battery" is ticked, and pauses while a maximized or full screen window covers it. If power status is unknown or the video cannot play, it shows the still SulbOS wallpaper. No sound, no network.
+* The videos: drawn by `design/gen/livewallpaper.py` from the same colours as the still wallpaper, 1920 by 1080, 30 frames a second, a 20 second seamless loop, VP9 (decoded by the Dell's Intel graphics). Original artwork, no downloads.
+* Why not "Smart Video Wallpaper Reborn" (maintained, GPL): it runs shell commands from QML on a timer and edits files in the home folder from its settings page, which conflicts with spec 6.5 and the reliability bar. Ours needs neither.
+* Not yet: pausing while the screen is locked; checking the frame budget on the Dell (spec 11).
+
+## D-038 Tablet mode turns the built-in keyboard and touchpad off (K-19)
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026, after Phase 0 found the keys behind the folded screen still type.
+* Decision: `sulbos-tablet-input`, a small Qt service in each session, watches KWin's tablet mode and switches the built-in keyboard and touchpad off through KWin's own per-device setting, and back on when the laptop is unfolded. The touchscreen, the on-screen keyboard, the power and volume buttons, and every USB or Bluetooth keyboard and mouse are never touched.
+* Only a real fold counts: KWin must see the hardware tablet switch and the touch mode setting must be automatic. If Joel sets touch mode to "always on", the keyboard stays on.
+* Safety: KWin remembers a disabled device across restarts, so the service writes down every device before it turns it off, and at each login it turns them back on before anything else. A crash in tablet mode can therefore never leave the laptop without a keyboard after a restart.
+* Tests: the VM test forces tablet mode and checks that the virtual machine's built-in keyboard goes off and comes back on (test machines have no hardware switch, so they set a test-only marker file). Joel confirms on the Dell after install (`TEST_CHECKLIST.md`).
+
 ## D-039 The start menu shows at every start, with Windows on it
 
 * Status: Built 19 Dec 2026 after the Dell started straight into Fedora Kinoite with no Windows choice (K-20). Dual boot is the plan (D-009), so Joel must be able to pick Windows without knowing about F12.
 * Decision: `sulbos-boot-menu.service` runs once per boot and keeps a marked block in `/boot/grub2/custom.cfg`, the file GRUB reads for local additions on Fedora (both classic and bootupd static configs source it). The block shows the menu for 5 seconds and adds "Windows" (a chainload of Windows Boot Manager) when Windows is on an EFI partition and GRUB does not list it already. Anything else in the file is kept; nothing is written when the block is already right. It also clears Fedora's "menu_auto_hide" setting.
 * Why not os-prober and grub2-mkconfig: image-based systems use a static GRUB config managed by bootupd; regenerating it fights the update system.
 * Limit: SulbOS starts first by default after 5 seconds; picking Windows as the default is a later Settings option.
+
+## D-040 Menu bar size, menu bar extras and the splash screen (Phase 4 look)
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026, after one full review of the CI screenshots against macOS Tahoe.
+* Menu bar size: Plasma 6.8.4 gives every new panel the theme's default frame first, and saves that frame's top plus bottom height as the panel's smallest size. Our default frame was the Dock (26 px corners), so the menu bar was stuck at 52 px whatever the layout asked. The Dock now uses the bottom edge frame (`south-`), and the default frame is a small square one, so the menu bar can be 28 px. Plasma's newer code (master, Dec 2026) no longer saves this minimum, so the fix stays correct after an upgrade.
+* Menu bar extras: the tray shows Wi-Fi, battery, sound, Bluetooth and notifications, always, with no overflow arrow (`extraItems`, `showAllItems` in the tray applet's own settings). The rest is off until the SulbOS Control Center exists (K-16). Alternative kept back: hide them behind Plasma's arrow, which macOS does not have.
+* Splash screen: macOS shows none after sign-in. `Engine=none` in `/etc/xdg/ksplashrc` alone did not stop it in the test machine, so the `plasma-ksplash` user service is masked as well.
+* Shadow: Plasma gives the menu bar and the Dock the same shadow, and Tahoe's menu bar has none, so it is faint (7 percent).
+* Lock screen fix: the small-picture `Binding` sat inside `MainBlock`, whose default property only takes visual items, so Plasma rejected the whole SulbOS lock screen and showed its plain built-in locker (seen in the CI preview, 19 Dec). The `Binding` now sits beside the `StackView`. The update test now fails if the journal says the lock screen QML did not load.
+* Settings page icons: the SulbOS icon theme named its Settings icon `preferences-system` and `preferences-desktop` too. Icon lookup falls back by cutting the name at dashes, so every Settings page (`preferences-desktop-mouse`, `preferences-system-bluetooth` and so on) showed the same grey gear. Those two names are gone; the Settings app's launcher is pointed at `systemsettings` at build time instead.
+* Quick Settings themes: Settings opens on Quick Settings, whose theme cards offered KDE's Breeze and Breeze Dark (picking one throws away the SulbOS look). SulbOS now has a dark global theme (`org.sulbos.desktop.dark`, no layout of its own) and `/etc/xdg/kdeglobals` names SulbOS and SulbOS Dark as the light and dark pair, with preview pictures of SulbOS itself.

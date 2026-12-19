@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "SulbOS" }],
+        "Category": "Date and Time",
+        "Description": "This month at a glance, with today marked, as a small desktop widget (D-035).",
+        "Icon": "office-calendar",
+        "Id": "org.sulbos.calendar",
+        "License": "GPL-3.0-or-later",
+        "Name": "Calendar",
+        "Version": "1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

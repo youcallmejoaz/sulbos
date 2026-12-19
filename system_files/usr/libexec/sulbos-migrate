@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# SulbOS user settings migrations (spec 6.5, D-036). Runs once per login, after the desktop starts.
+#
+# Image updates change /usr, never ~/.config. Settings SulbOS owns reach an existing user through
+# small, numbered, idempotent migrations in /usr/share/sulbos/migrations/NNNN-name.sh.
+# Before each one runs, the files it names are backed up to ~/.local/state/sulbos/backups/NNNN/.
+# If the running OS is older than the last migration applied (a rollback), that migration's backup
+# is restored instead, so the settings match the OS again.
+#
+# A migration file is sourced and must define:
+#   FILES=(...)          files under ~/.config it may change (backed up first)
+#   migration_needed     returns 0 if there is anything to do for this user
+#   migration_apply      does it
+# Optional: MESSAGE="..." shown once as a notification after it applies.
+set -uo pipefail
+
+dir=${SULBOS_MIGRATIONS_DIR:-/usr/share/sulbos/migrations}
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+state=${XDG_STATE_HOME:-$HOME/.local/state}/sulbos
+applied=$state/migrations.applied
+backups=$state/backups
+
+log() { echo "sulbos-migrate: $*"; }
+notify() { command -v notify-send >/dev/null && notify-send -a "SulbOS" -i sulbos "SulbOS" "$1" || true; }
+
+mkdir -p "$state" "$backups"
+touch "$applied"
+
+backup() { # id files...
+	local id=$1 f
+	shift
+	local dest=$backups/$id
+	rm -rf "$dest.new"
+	mkdir -p "$dest.new"
+	for f in "$@"; do
+		if [[ -e $config/$f ]]; then
+			cp -a "$config/$f" "$dest.new/$f"
+		else
+			echo "$f" >>"$dest.new/.absent"
+		fi
+	done
+	rm -rf "$dest"
+	mv "$dest.new" "$dest"
+}
+
+restore() { # id
+	local id=$1 dest=$backups/$1 f
+	[[ -d $dest ]] || { log "no backup for $id, leaving settings as they are"; return 0; }
+	for f in "$dest"/* "$dest"/.[!.]*; do
+		[[ -e $f ]] || continue
+		[[ $(basename "$f") == .absent ]] && continue
+		cp -a "$f" "$config/"
+	done
+	if [[ -f $dest/.absent ]]; then
+		while IFS= read -r f; do rm -f "${config:?}/$f"; done <"$dest/.absent"
+	fi
+	log "restored settings from before $id"
+}
+
+# 1. Rollback: undo migrations this OS does not have, newest first.
+mapfile -t done_ids < <(sort -r "$applied")
+for id in "${done_ids[@]}"; do
+	[[ -n $id ]] || continue
+	if ! compgen -G "$dir/$id-*.sh" >/dev/null; then
+		restore "$id"
+		grep -vx "$id" "$applied" >"$applied.tmp" || true
+		mv "$applied.tmp" "$applied"
+	fi
+done
+
+# 2. Apply what is new, oldest first.
+for file in "$dir"/[0-9][0-9][0-9][0-9]-*.sh; do
+	[[ -e $file ]] || continue
+	id=$(basename "$file" | cut -c1-4)
+	grep -qx "$id" "$applied" && continue
+	FILES=() MESSAGE=""
+	unset -f migration_needed migration_apply
+	# shellcheck source=/dev/null
+	source "$file"
+	if ! declare -F migration_needed >/dev/null || ! declare -F migration_apply >/dev/null; then
+		log "$id is not a valid migration, skipped"
+		continue
+	fi
+	if migration_needed; then
+		backup "$id" "${FILES[@]}"
+		if migration_apply; then
+			log "applied $id"
+			[[ -n $MESSAGE ]] && notify "$MESSAGE"
+		else
+			log "$id failed, restoring the settings from before it"
+			restore "$id"
+			continue
+		fi
+	else
+		log "$id not needed for this user"
+	fi
+	echo "$id" >>"$applied"
+done
+exit 0
