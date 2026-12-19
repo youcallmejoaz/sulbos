@@ -10,7 +10,11 @@ Before Phase 3 (install) can start, from Joel: the Windows app list (`windows-ap
 
 Phase 3 inputs from Joel, 19 Dec 2026: Windows app list mapped in `APPS_REPORT.md` (raw list kept private); BitLocker off; 105 GB free on C:; Windows baseline in `docs/PERFORMANCE.md`. First published image: `ghcr.io/youcallmejoaz/sulbos:testing` at sha256:9aaa2971…, keyless signature verified in run 50436345453. Install path proven in CI run 50450947139 (D-029): stock Kinoite switches to SulbOS and keeps the account, files and computer name. Install steps: `docs/PHASE3_GUIDE.md`. Joel said "Publish it" on 19 Dec 2026 at 06:12 UTC: `stable` now points to the tested image sha256:9aaa2971… (tag testing-20261219-f668e15, run 50453241877), the same digest the install-path run 50452321509 switched to and passed. Joel can follow the install guide.
 
-What Joel must do on his PC right now: no action. Nothing has been installed or changed on it.
+Phase 3 on the Dell, 19 Dec 2026: Joel switched the Dell from Fedora Kinoite to SulbOS stable (plain desktop, Brave). Two problems found on the Dell were fixed and released after Joel's "Release it" at 11:38 UTC: the start menu with Windows (K-20, D-039; the boot test caught that /boot is read-only, fixed with a private mount view) and Wi-Fi power saving (K-21). Gates passed in run 50474228916 (ca20f1c), including a new check that Brave loads a page as a normal user; promote run 50482769766 moved `stable` to sha256:a5e96cdb… (testing-20261219-ca20f1c), signature verified. Download from the first stable: 3 layers, 107 MB. CI test images now build in one step (some GitHub machines took up to 20 minutes per build step).
+
+What Joel must do on his PC right now: Update when prompted (Software Update, Update Now, restart).
+
+Phase 4 (branch `phase4-prep`): one full review against macOS Tahoe and one batch of fixes (commit 121921e); this branch now runs a screenshot-only preview test. Screenshots go to Joel only after they are checked against macOS.
 
 Session 4, 19 Dec 2026 (Claude Code inside the Fedora KDE 45 live USB session on Joel's Dell; one-stick path, files in RAM under ~/Downloads/sulbos-main):
 

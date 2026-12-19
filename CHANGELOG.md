@@ -2,6 +2,12 @@
 
 Plain English notes for Joel. Newest first. Each entry ends with what you must do on your PC.
 
+## 19 December 2026: start menu with Windows, steadier Wi-Fi
+
+* When your PC starts, a menu now shows for 5 seconds with SulbOS and Windows on it. If you do nothing, SulbOS starts.
+* Wi-Fi power saving is off for your laptop's Wi-Fi chip, so the connection should no longer drop and say the network was deactivated.
+* Install it from Software Update (about 107 MB), then restart.
+
 ## 19 December 2026: SulbOS is ready to install
 
 * The first stable version of SulbOS is published. It is the plain desktop that passed every test; the Mac look comes later as an update.
