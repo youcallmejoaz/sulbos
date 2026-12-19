@@ -16,3 +16,4 @@ Theme=SulbOS
 
 [KDE]
 LookAndFeelPackage=org.sulbos.desktop
+widgetStyle=Darkly

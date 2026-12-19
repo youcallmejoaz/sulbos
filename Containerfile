@@ -28,6 +28,11 @@ FROM ${BASE_IMAGE} AS effects
 COPY build_files/rounded-corners.sh /rounded-corners.sh
 RUN --mount=type=cache,dst=/var/cache /rounded-corners.sh
 
+# Darkly widget style for frosted app sidebars (D-034), built against the base's exact Qt and KF6.
+FROM ${BASE_IMAGE} AS style
+COPY build_files/darkly.sh /darkly.sh
+RUN --mount=type=cache,dst=/var/cache /darkly.sh
+
 # Small, fail-loud patches to stock Plasma files (D-033): the phone-style lock screen layout.
 FROM ${BASE_IMAGE} AS patches
 COPY build_files/patches /patches
@@ -46,6 +51,7 @@ COPY --from=components /out/usr /usr
 COPY --from=icons /out/usr /usr
 COPY --from=effects /out/usr /usr
 COPY --from=patches /out/usr /usr
+COPY --from=style /out/usr /usr
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache \

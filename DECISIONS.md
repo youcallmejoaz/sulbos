@@ -260,3 +260,11 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Decision: the lock screen keeps Plasma's own lock screen (kscreenlocker, its password handling and its user switcher). We change only the layout: the date sits above a large time near the top, and the round picture, name and password field sit low on the screen, like a phone. This is a 60 line patch (`build_files/patches/lockscreen-layout.patch`) applied to `LockScreenUi.qml` from the Plasma shell package at image build time.
 * Reason: in Plasma 6.8 the lock screen layout lives in the shell package, not in a theme, so a theme cannot move the clock. Writing our own lock screen would mean handling passwords ourselves, which is a security risk with no benefit. The patch is applied with zero fuzz: if a Plasma update changes the file, the image build fails and nothing ships until the patch is redone, so a half-applied layout can never reach the PC.
 * Not forking Plasma: one file's layout is overridden in the image; the code stays Plasma's.
+
+## D-034 Frosted app sidebars: the Darkly widget style
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026, from Joel's reference photo (translucent Finder and Settings sidebars).
+* Decision: SulbOS uses Darkly (github.com/Bali10050/Darkly, GPL-2.0-or-later, maintained, last change 13 Dec 2026) as the Qt widget style, built from a pinned commit against the image's exact Qt and KDE Frameworks. Settings: Files sidebar at 55 percent opacity and menus at 82 percent, both blurred by KWin, corner radius 10.
+* Reason: Breeze, the stock style, draws every sidebar opaque. Darkly is a maintained fork of Breeze that adds translucent, blurred sidebars and menus, so app layouts and behaviour stay Breeze's. Its own window frame, colours and desktop style are not built or are removed; SulbOS keeps its own (D-031).
+* Alternatives: Kvantum (themes every widget from SVG; heavier and its translucency is per theme, not per sidebar); writing our own style (too much code to keep working).
+* Limits: only Qt widget apps (Files, Text Editor and most KDE apps) get the frosted sidebar. Settings and other Kirigami apps keep a solid sidebar for now. Transparency costs some graphics work, so the "Reduce transparency" switch (spec 9) will set these back to opaque; to check against the spec 11 frame budget in the VM.

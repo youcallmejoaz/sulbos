@@ -5,7 +5,7 @@ ColorScheme=SulbOSLight
 Theme=SulbOS
 
 [kdeglobals][KDE]
-widgetStyle=Breeze
+widgetStyle=Darkly
 
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
