@@ -8,7 +8,7 @@ InactiveTextColor=152,152,157,255
 UseTextShadow=false
 LeftButtons=XIA
 RightButtons=
-Shadow=true
+Shadow=false
 
 [Layout]
 BorderLeft=1
@@ -31,7 +31,7 @@ ButtonHeight=12
 ButtonSpacing=8
 ButtonMarginTop=8
 ExplicitButtonSpacer=10
-PaddingTop=30
-PaddingBottom=30
-PaddingLeft=30
-PaddingRight=30
+PaddingTop=0
+PaddingBottom=0
+PaddingLeft=0
+PaddingRight=0

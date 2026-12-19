@@ -11,8 +11,8 @@ import json
 import sys
 from pathlib import Path
 
-P = 30        # shadow padding left, right, bottom
-PT = 30       # shadow padding top (same as the sides, so the corners blend without seams)
+P = 0         # no shadow in the frame: the Rounded Corners effect draws one shadow for the whole window
+PT = 0
 TITLE = 28    # title bar height
 
 
@@ -186,7 +186,7 @@ InactiveTextColor={to_rgb(s)},255
 UseTextShadow=false
 LeftButtons=XIA
 RightButtons=
-Shadow=true
+Shadow=false
 
 [Layout]
 BorderLeft=1

@@ -151,6 +151,8 @@ done
 if ssh_vm 'pgrep -u sulbostest -x plasmashell >/dev/null'; then echo "PASS test user reached the Plasma desktop"; else echo "FAIL Plasma desktop did not start for the test user"; ui_fail=1; ui_diag; fi
 sleep 20
 screenshot desktop
+echo "-- desktop shell messages (look review)"
+ssh_vm 'ls /usr/share/plasma/plasmoids/ | grep -i sulbos; journalctl -M sulbostest@.host --user -b --no-pager 2>/dev/null | grep -iE "sulbos|logomenu|qml|plasmoid|applet" | tail -n 40' || true
 ssh_vm 'systemd-run --machine=sulbostest@.host --user --unit=ci-kcm --collect kcmshell6 kcm_sulbos_update' || true
 sleep 20
 screenshot software-update
