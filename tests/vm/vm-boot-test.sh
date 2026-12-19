@@ -71,6 +71,11 @@ check "graphical target reached" 'systemctl is-active graphical.target'
 # shellcheck disable=SC2016 # expands inside the VM, on purpose
 check "OS updater timers masked" '[ "$(systemctl is-enabled rpm-ostreed-automatic.timer)" = masked ]'
 check "Brave runs" 'brave-browser --version'
+# A real page load as a normal user, with Brave's sandbox on (--version alone does not start
+# the page renderer, so it cannot catch a browser that opens but loads nothing).
+printf '<title>sulbos</title><p>sulbos-page-ok</p>\n' | ssh_vm 'cat >/tmp/brave-test.html && chmod 644 /tmp/brave-test.html' || true
+check "Brave loads a web page" 'cd /tmp && { timeout 120 python3 -m http.server 8765 --bind 127.0.0.1 -d /tmp >/dev/null 2>&1 & } && sleep 2 && timeout 90 runuser -l sulbostest -c "brave-browser --headless=new --disable-gpu --dump-dom http://127.0.0.1:8765/brave-test.html" 2>/tmp/brave-err.txt | grep -q sulbos-page-ok || { echo "-- Brave said:"; tail -n 25 /tmp/brave-err.txt; false; }'
+ssh_vm 'echo "-- Brave and an https site (for review):"; timeout 90 runuser -l sulbostest -c "brave-browser --headless=new --disable-gpu --dump-dom https://example.com" 2>&1 | grep -E "Example Domain|ERR_|error" | head -n 5; ls -l /usr/lib/brave.com/brave/chrome-sandbox; sysctl kernel.unprivileged_userns_clone user.max_user_namespaces 2>/dev/null' || true
 check "start menu shown at every start (D-039)" 'grep -q "^set timeout=5" /boot/grub2/custom.cfg'
 ssh_vm 'echo "-- start menu service"; journalctl -b -u sulbos-boot-menu.service --no-pager | tail -n 15; findmnt -no OPTIONS /boot' || true
 check "Wi-Fi power saving off (K-21)" 'NetworkManager --print-config 2>/dev/null | grep -Eq "wifi.powersave ?= ?2"'
