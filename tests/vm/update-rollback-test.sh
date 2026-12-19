@@ -172,7 +172,7 @@ ssh_vm 'systemctl --user -M sulbostest@.host stop ci-files' >/dev/null 2>&1 || t
 ssh_vm 'loginctl lock-sessions' >/dev/null 2>&1 || true
 sleep 8
 screenshot lockscreen
-ssh_vm 'echo "-- lock screen messages"; journalctl -b --no-pager | grep -iE "kscreenlocker|greet|LockScreen" | tail -n 25' || true
+ssh_vm 'echo "-- lock screen messages"; journalctl -b --no-pager | grep -iE "kscreenlocker|greet|LockScreen" | tail -n 25; echo "-- lock screen settings"; cat /etc/xdg/kscreenlockerrc /home/sulbostest/.config/kscreenlockerrc 2>&1 | head -n 30' || true
 ssh_vm 'loginctl unlock-sessions' >/dev/null 2>&1 || true
 sleep 3
 # Live wallpaper (D-037, optional): switch to it, check that it moves, switch back.
