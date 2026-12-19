@@ -27,6 +27,7 @@ Written for Joel, in plain words. Each item says what it means for you and what 
 * Windows can be resized from a 1 pixel edge only, or with Alt plus right drag. To fix before shipping.
 * Dock (D-032): no drag to reorder or drag out yet, no recent apps section, no badges, no magnification option.
 * Lock screen (D-033): the layout matches the reference photo, but the wallpaper is still, not a moving video, and the password field still uses Plasma's own style. A video wallpaper option is still to do.
+* Login screen (the one after a restart): it shows the SulbOS wallpaper, but its layout is compiled into Plasma Login Manager, so it cannot be moved like the lock screen without rebuilding that program. Kept stock for reliability; the lock screen is the one seen most.
 * Frosted sidebars (D-034) reach Files and other Qt widget apps only; Settings keeps a solid sidebar for now.
 * The SulbOS logo is a simple placeholder "S". Joel to decide on a final logo.
 * The first-boot setup wizard (Fedora 45's Plasma Setup, which creates the user account after install) still says "Welcome to Plasma Desktop" and "Powered by Fedora Remix". Restyle it as SulbOS before Phase 4 ships.

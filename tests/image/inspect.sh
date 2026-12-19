@@ -74,6 +74,7 @@ grep -q '^LookAndFeelPackage=org.sulbos.desktop' /etc/xdg/kdeglobals && pass "de
 grep -q '^name=sulbos' /etc/xdg/plasmarc && pass "glass style is the default" || bad "glass style not the default"
 grep -q 'SulbOS (D-033)' /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreenUi.qml && pass "lock screen layout patched" || bad "lock screen layout not patched"
 grep -q 'wallpapers/SulbOS' /etc/xdg/kscreenlockerrc && pass "lock screen uses the SulbOS wallpaper" || bad "lock screen wallpaper not set"
+grep -q 'wallpapers/SulbOS' /usr/lib/plasmalogin/plasmalogin.conf.d/50-sulbos.conf && pass "login screen uses the SulbOS wallpaper" || bad "login screen wallpaper not set"
 ls /usr/lib64/qt6/plugins/styles/ 2>/dev/null | grep -qi darkly && pass "Darkly widget style built" || bad "Darkly widget style missing"
 grep -q '^widgetStyle=Darkly' /etc/xdg/kdeglobals && pass "Darkly is the default widget style" || bad "Darkly not the default widget style"
 grep -q '^DolphinSidebarOpacity=' /etc/xdg/darklyrc && pass "frosted Files sidebar set" || bad "frosted Files sidebar not set"
