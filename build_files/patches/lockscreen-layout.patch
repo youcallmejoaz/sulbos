@@ -8,7 +8,18 @@
  
  Item {
      id: lockScreenUi
-@@ -268,13 +269,40 @@
+@@ -240,6 +241,10 @@
+ 
+         WallpaperFader {
+             anchors.fill: parent
++            // SulbOS (D-033): dim the frosted wallpaper slightly instead of washing it out to
++            // white (Breeze brightens it for light colour schemes), so the white clock reads.
++            Kirigami.Theme.inherit: false
++            Kirigami.Theme.backgroundColor: "#1d1d1f"
+             state: lockScreenRoot.uiVisible ? "on" : "off"
+             mainStack: mainStack
+             footer: footer
+@@ -268,13 +273,40 @@
              }
          }
  
@@ -53,12 +64,3 @@
          }
  
          ListModel {
-@@ -316,6 +344,8 @@
- 
-             initialItem: MainBlock {
-                 id: mainBlock
-+                // SulbOS (D-033): picture, name and password sit low on the screen.
-+                transform: Translate { y: lockScreenRoot.height * 0.24 }
-                 lockScreenUiVisible: lockScreenRoot.uiVisible
- 
-                 showUserList: userList.y + mainStack.y > 0
