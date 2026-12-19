@@ -1,0 +1,5 @@
+# Stock Fedora Kinoite 45 for the install-path test (D-029): the system Joel installs first,
+# plus an SSH server so CI can log in. Nothing else is changed.
+ARG KINOITE_IMAGE=quay.io/fedora/fedora-kinoite:45
+FROM ${KINOITE_IMAGE}
+RUN (rpm -q openssh-server || dnf install -y openssh-server) && systemctl enable sshd.service
