@@ -10,7 +10,7 @@ Plain English notes for Joel. Newest first. Each entry ends with what you must d
 * New colours, window frames, icons and the Inter font everywhere. Settings offers SulbOS light and dark.
 * A new lock screen with the date and a large clock. Its picture, name and password field still get a small fix in the next update.
 * Your old desktop settings are saved first, and come back if you go back to the previous version.
-* What you must do on your PC: install it from Software Update, then restart.
+* What you must do on your PC: install it from Software Update (about 740 MB, and it includes the start menu and Wi-Fi fix), then restart.
 
 ## 19 December 2026: start menu with Windows, steadier Wi-Fi
 
