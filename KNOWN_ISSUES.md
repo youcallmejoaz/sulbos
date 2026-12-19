@@ -31,7 +31,7 @@ Written for Joel, in plain words. Each item says what it means for you and what 
 * Window bottom corners: the KDE Rounded Corners effect (D-011, v0.11.0) now rounds all four corners. Check in the VM that its shadow and the frame's shadow do not double up.
 * Windows can be resized from a 1 pixel edge only, or with Alt plus right drag. To fix before shipping.
 * Dock (D-032): no drag to reorder or drag out yet, no recent apps section, no badges, no magnification option.
-* Lock screen (D-033): the clock is at the top like the reference photo, but the picture and password sit in the middle, not low on the screen; the wallpaper is still, not a moving video, and the password field still uses Plasma's own style. A video wallpaper option is still to do.
+* Lock screen (D-033): the layout follows the reference photo (large clock at the top, small picture and password lower down); the wallpaper is still, not a moving video, and the password field still uses Plasma's own style. A video wallpaper option is still to do.
 * Login screen (the one after a restart): it shows the SulbOS wallpaper, but its layout is compiled into Plasma Login Manager, so it cannot be moved like the lock screen without rebuilding that program. Kept stock for reliability; the lock screen is the one seen most.
 * Frosted sidebars (D-034) reach Files and other Qt widget apps only; Settings keeps a solid sidebar for now.
 * The SulbOS logo is a simple placeholder "S". Joel to decide on a final logo.

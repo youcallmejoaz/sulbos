@@ -11,8 +11,6 @@ import json
 import sys
 from pathlib import Path
 
-P = 0         # no shadow in the frame: the Rounded Corners effect draws one shadow for the whole window
-PT = 0
 TITLE = 28    # title bar height
 
 
@@ -31,106 +29,55 @@ def svg(w, h, body, defs=""):
 
 
 def decoration(tok, mode):
+    """Window frame: rounded top corners, square bottom (the app draws its own bottom).
+
+    The window colour is painted once under the whole frame and cut to shape by a black
+    "mask" frame (KSvg "compose over border"), so the nine pieces cannot leave hairline gaps
+    at their joins. The pieces themselves carry only the thin outline. The soft shadow comes
+    from the Rounded Corners effect, not from this frame.
+    """
     R = tok["radius"]["window"]
     col = tok["color"][mode]
     bg, _ = rgba(col["window_bg"])
     line, line_a = rgba(col["separator"])
-    defs, body = [], []
-    x0 = 0
-    for state, shade in (("", tok["shadow"]["window_active"]), ("-inactive", tok["shadow"]["window_inactive"])):
-        a = shade["alpha"]
-        pre = f"decoration{state}"
-        gid = f"s{state.replace('-', '_')}"
-        # gradient stops: dark at the window edge, clear at the padding edge
-        stops = (f'<stop offset="0" stop-color="#000" stop-opacity="{a * 0.55:.3f}"/>'
-                 f'<stop offset="0.35" stop-color="#000" stop-opacity="{a * 0.22:.3f}"/>'
-                 f'<stop offset="1" stop-color="#000" stop-opacity="0"/>')
-        topstops = stops
-        arc_stops = (f'<stop offset="{R / (R + P):.3f}" stop-color="#000" stop-opacity="{a * 0.55:.3f}"/>'
-                     f'<stop offset="{(R + 0.35 * P) / (R + P):.3f}" stop-color="#000" stop-opacity="{a * 0.22:.3f}"/>'
-                     f'<stop offset="1" stop-color="#000" stop-opacity="0"/>')
-        cw = P + R            # corner width
-        th = PT + R           # top corner height
-        bh = P + 2            # bottom corner height
-        # Each element sits in its own column of the sheet so ids never overlap.
-        def el(name, x, y, w, h, inner):
-            body.append(f'<g id="{pre}-{name}"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" opacity="0"/>{inner}</g>')
+    body = []
+    X = 0
 
-        y = 0
-        X = x0
-        # top-left: radial shadow around the rounded corner, then the corner itself
-        defs.append(f'<radialGradient id="{gid}tl" cx="{X + cw}" cy="{y + th}" r="{R + P}" fx="{X + cw}" fy="{y + th}" gradientUnits="userSpaceOnUse">'
-                    f'{arc_stops}</radialGradient>')
-        el("topleft", X, y, cw, th,
-           f'<rect x="{X}" y="{y}" width="{cw}" height="{th}" fill="url(#{gid}tl)"/>'
-           f'<path d="M{X + P},{y + th} V{y + PT + R} A{R},{R} 0 0 1 {X + P + R},{y + PT} H{X + cw} V{y + th} Z" fill="{bg}"/>'
-           f'<path d="M{X + P + 0.5},{y + th} V{y + PT + R} A{R - 0.5},{R - 0.5} 0 0 1 {X + P + R},{y + PT + 0.5} H{X + cw}" fill="none" stroke="{line}" stroke-opacity="{line_a}"/>')
-        X += cw + 4
-        # top edge
-        defs.append(f'<linearGradient id="{gid}t" x1="0" y1="{y + PT}" x2="0" y2="{y}" gradientUnits="userSpaceOnUse">{topstops}</linearGradient>')
-        el("top", X, y, 10, th,
-           f'<rect x="{X}" y="{y}" width="10" height="{PT}" fill="url(#{gid}t)"/>'
-           f'<rect x="{X}" y="{y + PT}" width="10" height="{R}" fill="{bg}"/>'
-           f'<rect x="{X}" y="{y + PT}" width="10" height="1" fill="{line}" fill-opacity="{line_a}"/>')
-        X += 14
-        # top-right (mirror of top-left)
-        defs.append(f'<radialGradient id="{gid}tr" cx="{X}" cy="{y + th}" r="{R + P}" fx="{X}" fy="{y + th}" gradientUnits="userSpaceOnUse">'
-                    f'{arc_stops}</radialGradient>')
-        el("topright", X, y, cw, th,
-           f'<rect x="{X}" y="{y}" width="{cw}" height="{th}" fill="url(#{gid}tr)"/>'
-           f'<path d="M{X},{y + th} V{y + PT} H{X} A{R},{R} 0 0 1 {X + R},{y + PT + R} V{y + th} Z" fill="{bg}"/>'
-           f'<path d="M{X},{y + PT + 0.5} A{R - 0.5},{R - 0.5} 0 0 1 {X + R - 0.5},{y + PT + R} V{y + th}" fill="none" stroke="{line}" stroke-opacity="{line_a}"/>')
-        X += cw + 4
-        # left edge
-        defs.append(f'<linearGradient id="{gid}l" x1="{X + P}" y1="0" x2="{X}" y2="0" gradientUnits="userSpaceOnUse">{stops}</linearGradient>')
-        el("left", X, y, cw, 10,
-           f'<rect x="{X}" y="{y}" width="{P}" height="10" fill="url(#{gid}l)"/>'
-           f'<rect x="{X + P}" y="{y}" width="{R}" height="10" fill="{bg}"/>'
-           f'<rect x="{X + P}" y="{y}" width="1" height="10" fill="{line}" fill-opacity="{line_a}"/>')
-        X += cw + 4
-        # center
-        el("center", X, y, 10, 10, f'<rect x="{X}" y="{y}" width="10" height="10" fill="{bg}"/>')
-        X += 14
-        # right edge
-        defs.append(f'<linearGradient id="{gid}r" x1="{X + R}" y1="0" x2="{X + cw}" y2="0" gradientUnits="userSpaceOnUse">{stops}</linearGradient>')
-        el("right", X, y, cw, 10,
-           f'<rect x="{X}" y="{y}" width="{R}" height="10" fill="{bg}"/>'
-           f'<rect x="{X + R}" y="{y}" width="{P}" height="10" fill="url(#{gid}r)"/>'
-           f'<rect x="{X + R - 1}" y="{y}" width="1" height="10" fill="{line}" fill-opacity="{line_a}"/>')
-        X += cw + 4
-        # bottom-left, bottom, bottom-right: square corners (the app draws its own bottom)
-        defs.append(f'<radialGradient id="{gid}bl" cx="{X + P}" cy="{y + 2}" r="{P}" fx="{X + P}" fy="{y + 2}" gradientUnits="userSpaceOnUse">{stops}</radialGradient>')
-        defs.append(f'<linearGradient id="{gid}bld" x1="0" y1="{y + 2}" x2="0" y2="{y + bh}" gradientUnits="userSpaceOnUse">{stops}</linearGradient>')
-        defs.append(f'<linearGradient id="{gid}bll" x1="{X + P}" y1="0" x2="{X}" y2="0" gradientUnits="userSpaceOnUse">{stops}</linearGradient>')
-        el("bottomleft", X, y, cw, bh,
-           f'<rect x="{X}" y="{y}" width="{P}" height="2" fill="url(#{gid}bll)"/>'
-           f'<rect x="{X}" y="{y + 2}" width="{P}" height="{bh - 2}" fill="url(#{gid}bl)"/>'
-           f'<rect x="{X + P}" y="{y + 2}" width="{R}" height="{bh - 2}" fill="url(#{gid}bld)"/>'
-           f'<rect x="{X + P}" y="{y}" width="{R}" height="2" fill="{bg}"/>'
-           f'<rect x="{X + P}" y="{y + 1}" width="{R}" height="1" fill="{line}" fill-opacity="{line_a}"/>')
-        X += cw + 4
-        defs.append(f'<linearGradient id="{gid}b" x1="0" y1="{y + 2}" x2="0" y2="{y + bh}" gradientUnits="userSpaceOnUse">{stops}</linearGradient>')
-        el("bottom", X, y, 10, bh,
-           f'<rect x="{X}" y="{y}" width="10" height="2" fill="{bg}"/>'
-           f'<rect x="{X}" y="{y + 1}" width="10" height="1" fill="{line}" fill-opacity="{line_a}"/>'
-           f'<rect x="{X}" y="{y + 2}" width="10" height="{bh - 2}" fill="url(#{gid}b)"/>')
-        X += 14
-        defs.append(f'<radialGradient id="{gid}br" cx="{X + R}" cy="{y + 2}" r="{P}" fx="{X + R}" fy="{y + 2}" gradientUnits="userSpaceOnUse">{stops}</radialGradient>')
-        defs.append(f'<linearGradient id="{gid}brd" x1="0" y1="{y + 2}" x2="0" y2="{y + bh}" gradientUnits="userSpaceOnUse">{stops}</linearGradient>')
-        defs.append(f'<linearGradient id="{gid}brr" x1="{X + R}" y1="0" x2="{X + cw}" y2="0" gradientUnits="userSpaceOnUse">{stops}</linearGradient>')
-        el("bottomright", X, y, cw, bh,
-           f'<rect x="{X + R}" y="{y}" width="{P}" height="2" fill="url(#{gid}brr)"/>'
-           f'<rect x="{X + R}" y="{y + 2}" width="{P}" height="{bh - 2}" fill="url(#{gid}br)"/>'
-           f'<rect x="{X}" y="{y + 2}" width="{R}" height="{bh - 2}" fill="url(#{gid}brd)"/>'
-           f'<rect x="{X}" y="{y}" width="{R}" height="2" fill="{bg}"/>'
-           f'<rect x="{X}" y="{y + 1}" width="{R}" height="1" fill="{line}" fill-opacity="{line_a}"/>')
-        X += cw + 4
-        x0 = X + 20
+    def el(eid, w, h, inner):
+        nonlocal X
+        body.append(f'<g id="{eid}"><rect x="{X}" y="0" width="{w}" height="{h}" fill="none" opacity="0"/>{inner(X)}</g>')
+        X += w + 4
+
+    stroke = f'fill="none" stroke="{line}" stroke-opacity="{line_a}"'
+    solid = f'fill="{line}" fill-opacity="{line_a}"'
+    for state in ("", "-inactive"):
+        pre = f"decoration{state}"
+        # outline pieces
+        el(f"{pre}-topleft", R, R, lambda x: f'<path d="M{x + 0.5},{R} A{R - 0.5},{R - 0.5} 0 0 1 {x + R},0.5" {stroke}/>')
+        el(f"{pre}-top", 10, R, lambda x: f'<rect x="{x}" y="0" width="10" height="1" {solid}/>')
+        el(f"{pre}-topright", R, R, lambda x: f'<path d="M{x},0.5 A{R - 0.5},{R - 0.5} 0 0 1 {x + R - 0.5},{R}" {stroke}/>')
+        el(f"{pre}-left", R, 10, lambda x: f'<rect x="{x}" y="0" width="1" height="10" {solid}/>')
+        el(f"{pre}-center", 10, 10, lambda x: f'<rect x="{x}" y="0" width="10" height="10" fill="{bg}"/>')
+        el(f"{pre}-right", R, 10, lambda x: f'<rect x="{x + R - 1}" y="0" width="1" height="10" {solid}/>')
+        el(f"{pre}-bottomleft", R, 2, lambda x: f'<rect x="{x}" y="0" width="1" height="2" {solid}/>')
+        el(f"{pre}-bottom", 10, 2, lambda x: "")
+        el(f"{pre}-bottomright", R, 2, lambda x: f'<rect x="{x + R - 1}" y="0" width="1" height="2" {solid}/>')
+        el(f"{pre}-hint-compose-over-border", 1, 1, lambda x: "")
+        # mask: the window's shape
+        k = 'fill="#000000"'
+        el(f"mask-{pre}-topleft", R, R, lambda x: f'<path d="M{x},{R} A{R},{R} 0 0 1 {x + R},0 V{R} Z" {k}/>')
+        el(f"mask-{pre}-top", 10, R, lambda x: f'<rect x="{x}" y="0" width="10" height="{R}" {k}/>')
+        el(f"mask-{pre}-topright", R, R, lambda x: f'<path d="M{x},0 A{R},{R} 0 0 1 {x + R},{R} H{x} Z" {k}/>')
+        el(f"mask-{pre}-left", R, 10, lambda x: f'<rect x="{x}" y="0" width="{R}" height="10" {k}/>')
+        el(f"mask-{pre}-center", 10, 10, lambda x: f'<rect x="{x}" y="0" width="10" height="10" {k}/>')
+        el(f"mask-{pre}-right", R, 10, lambda x: f'<rect x="{x}" y="0" width="{R}" height="10" {k}/>')
+        el(f"mask-{pre}-bottomleft", R, 2, lambda x: f'<rect x="{x}" y="0" width="{R}" height="2" {k}/>')
+        el(f"mask-{pre}-bottom", 10, 2, lambda x: f'<rect x="{x}" y="0" width="10" height="2" {k}/>')
+        el(f"mask-{pre}-bottomright", R, 2, lambda x: f'<rect x="{x}" y="0" width="{R}" height="2" {k}/>')
     # maximized: flat, square, no shadow (only the center element is used)
-    body.append(f'<g id="decoration-maximized-center"><rect x="{x0}" y="0" width="10" height="10" fill="{bg}"/></g>')
-    body.append(f'<g id="decoration-maximized-inactive-center"><rect x="{x0 + 14}" y="0" width="10" height="10" fill="{bg}"/></g>')
-    width = x0 + 40
-    return svg(width, 80, "".join(body), "".join(defs))
+    body.append(f'<g id="decoration-maximized-center"><rect x="{X}" y="0" width="10" height="10" fill="{bg}"/></g>')
+    body.append(f'<g id="decoration-maximized-inactive-center"><rect x="{X + 14}" y="0" width="10" height="10" fill="{bg}"/></g>')
+    return svg(X + 40, 80, "".join(body))
 
 
 def symbol(kind, x, d, color):
@@ -209,10 +156,10 @@ ButtonHeight={wc['diameter']}
 ButtonSpacing={wc['gap']}
 ButtonMarginTop={(TITLE - wc['diameter']) // 2}
 ExplicitButtonSpacer=10
-PaddingTop={PT}
-PaddingBottom={P}
-PaddingLeft={P}
-PaddingRight={P}
+PaddingTop=0
+PaddingBottom=0
+PaddingLeft=0
+PaddingRight=0
 """
 
 

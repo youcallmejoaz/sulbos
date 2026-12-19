@@ -27,8 +27,21 @@ PlasmoidItem {
         if (!idx || !idx.valid) {
             return "";
         }
-        return tasks.data(idx, TaskManager.AbstractTasksModel.AppName) || "";
+        const id = String(tasks.data(idx, TaskManager.AbstractTasksModel.AppId) || "").replace(/\.desktop$/, "");
+        return root.names[id] || tasks.data(idx, TaskManager.AbstractTasksModel.AppName) || "";
     }
+
+    // The names SulbOS uses for its core apps (the Dock and menus use the same ones).
+    readonly property var names: ({
+        "org.kde.dolphin": i18n("Files"),
+        "systemsettings": i18n("Settings"),
+        "org.kde.systemsettings": i18n("Settings"),
+        "org.kde.discover": i18n("Store"),
+        "kcm_sulbos_update": i18n("Software Update"),
+        "org.kde.konsole": i18n("Terminal"),
+        "org.kde.kinfocenter": i18n("About This PC"),
+        "brave-browser": i18n("Brave")
+    })
 
     fullRepresentation: QQC2.Label {
         text: root.appName

@@ -11,7 +11,8 @@ import org.kde.plasma.extras as PlasmaExtras
 PlasmoidItem {
     id: root
 
-    preferredRepresentation: compactRepresentation
+    preferredRepresentation: fullRepresentation
+    Plasmoid.backgroundHints: "NoBackground"
     Plasmoid.icon: "start-here-symbolic"
     toolTipMainText: i18n("SulbOS")
 
@@ -44,7 +45,7 @@ PlasmoidItem {
 
     PlasmaExtras.Menu {
         id: menu
-        visualParent: root.compactRepresentationItem
+        visualParent: root.fullRepresentationItem
         placement: PlasmaExtras.Menu.BottomPosedLeftAlignedPopup
     }
 
@@ -70,18 +71,24 @@ PlasmoidItem {
     }
 
     // The logo ships inside the applet and is tinted with the text colour, so it shows in light
-    // and dark whatever icon theme is active (the theme lookup left the menu bar blank in CI).
-    compactRepresentation: Kirigami.Icon {
-        source: Qt.resolvedUrl("../images/logo.svg")
-        isMask: true
-        color: Kirigami.Theme.textColor
-        active: mouse.containsMouse
-        Layout.preferredWidth: Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing * 2
-        MouseArea {
-            id: mouse
-            anchors.fill: parent
-            hoverEnabled: true
-            onClicked: root.openMenu()
+    // and dark whatever icon theme is active. A plain item that fills the bar's height, like the
+    // app name next to it, with the logo centred at the menu bar's icon size (16 px).
+    fullRepresentation: MouseArea {
+        id: mouse
+        Layout.preferredWidth: Kirigami.Units.iconSizes.small + Kirigami.Units.largeSpacing * 2
+        Layout.minimumWidth: Layout.preferredWidth
+        Layout.fillHeight: true
+        hoverEnabled: true
+        onClicked: root.openMenu()
+
+        Kirigami.Icon {
+            anchors.centerIn: parent
+            width: Kirigami.Units.iconSizes.small
+            height: width
+            source: Qt.resolvedUrl("../images/logo.svg")
+            isMask: true
+            color: Kirigami.Theme.textColor
+            opacity: mouse.containsMouse ? 0.7 : 1
         }
     }
 }

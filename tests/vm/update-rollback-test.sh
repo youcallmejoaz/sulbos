@@ -168,6 +168,12 @@ ssh_vm 'systemd-run --machine=sulbostest@.host --user --unit=ci-files --collect 
 sleep 15
 screenshot files
 ssh_vm 'systemctl --user -M sulbostest@.host stop ci-files' >/dev/null 2>&1 || true
+# Settings window and the menu bar's SulbOS menu, for the look review.
+ssh_vm 'systemd-run --machine=sulbostest@.host --user --unit=ci-settings --collect systemsettings' >/dev/null 2>&1 || true
+sleep 15
+screenshot settings
+ssh_vm 'systemctl --user -M sulbostest@.host stop ci-settings' >/dev/null 2>&1 || true
+ssh_vm 'systemctl --user -M sulbostest@.host stop ci-files' >/dev/null 2>&1 || true
 # Lock screen (spec 7.8), then unlock by ending the lock for the next steps.
 ssh_vm 'loginctl lock-sessions' >/dev/null 2>&1 || true
 sleep 8

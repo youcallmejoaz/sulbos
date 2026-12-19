@@ -64,3 +64,29 @@
          }
  
          ListModel {
+@@ -308,7 +340,10 @@
+                 left: parent.left
+                 right: parent.right
+             }
+-            height: lockScreenRoot.height + Kirigami.Units.gridUnit * 3
++            // SulbOS (D-033): picture, name and password sit lower, below the large clock, like macOS.
++            // The whole block moves (not just its picture), so Sleep and Switch User stay on screen.
++            y: Math.round(lockScreenRoot.height * 0.24)
++            height: lockScreenRoot.height - y + Kirigami.Units.gridUnit * 3
+             focus: true //StackView is an implicit focus scope, so we need to give this focus so the item inside will have it
+ 
+             // this isn't implicit, otherwise items still get processed for the scenegraph
+@@ -316,6 +351,13 @@
+ 
+             initialItem: MainBlock {
+                 id: mainBlock
++                // SulbOS (D-033): a small picture, like macOS (Plasma's is 7 grid units).
++                Binding {
++                    target: mainBlock.userList.currentItem
++                    property: "faceSize"
++                    value: Kirigami.Units.gridUnit * 4
++                    when: mainBlock.userList.currentItem !== null
++                }
+                 lockScreenUiVisible: lockScreenRoot.uiVisible
+ 
+                 showUserList: userList.y + mainStack.y > 0

@@ -9,24 +9,35 @@ for (var j = 0; j < desktopsArray.length; j++) {
     desktopsArray[j].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     desktopsArray[j].writeConfig("Image", "file:///usr/share/wallpapers/SulbOS/");
     // Desktop widgets, top left under the menu bar, on the glass style (D-035).
-    desktopsArray[j].addWidget("org.kde.plasma.calendar", 24, 54, 340, 310);
-    desktopsArray[j].addWidget("org.sulbos.weather", 24, 380, 170, 170);
+    // Two small square widgets side by side, like macOS.
+    desktopsArray[j].addWidget("org.sulbos.calendar", 24, 52, 168, 168);
+    desktopsArray[j].addWidget("org.sulbos.weather", 204, 52, 168, 168);
 }
 
 // Menu bar: top, full width, thin.
 var bar = new Panel;
 bar.location = "top";
-// Plasma only saves a thickness that differs from its built-in 30, and a new panel starts at a
-// larger size, so 30 alone left the bar 52 pixels tall in CI. Set another value first.
-bar.height = 31;
-bar.height = 30;
+// Plasma saves a thickness only when it changes, and a new panel can start at a larger size
+// (the bar was 52 pixels in CI), so set another value first, then the real one.
+bar.height = 29;
+bar.height = 28;
 bar.lengthMode = "fill";
 bar.floating = false;
 bar.addWidget("org.sulbos.logomenu");
 bar.addWidget("org.sulbos.appname");
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
-bar.addWidget("org.kde.plasma.systemtray");
+var tray = bar.addWidget("org.kde.plasma.systemtray");
+// Like macOS: battery, Wi-Fi, sound, Bluetooth and notifications in the bar; the rest
+// (disks, display setup, clipboard, brightness, keyboard layout) behind the small arrow.
+var trayBox = desktopById(tray.readConfig("SystrayContainmentId"));
+if (trayBox) {
+    trayBox.currentConfigGroup = ["General"];
+    trayBox.writeConfig("hiddenItems", ["org.kde.plasma.devicenotifier", "org.kde.kscreen",
+        "org.kde.plasma.clipboard", "org.kde.plasma.brightness", "org.kde.plasma.keyboardlayout",
+        "org.kde.plasma.manage-inputmethod", "org.kde.plasma.printmanager", "org.kde.plasma.cameraindicator",
+        "org.kde.plasma.keyboardindicator", "org.kde.plasma.weather"].join(","));
+}
 var clock = bar.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", true);

@@ -61,9 +61,6 @@ grep -q "Inter" < <(fc-list) || { echo "Inter font missing after install"; exit 
 # Phase 4 look defaults: merged into /etc/xdg so Fedora's own defaults stay (spec 7.1).
 /ctx/merge-defaults.sh /ctx/defaults
 
-# Desktop widgets (D-035): the calendar widget comes from kdeplasma-addons; make sure it is there.
-dnf5 install -y kdeplasma-addons
-
 # Live wallpaper (D-037, optional) plays its video with Qt Multimedia.
 dnf5 install -y qt6-qtmultimedia
 [[ -d /usr/lib64/qt6/qml/QtMultimedia ]] || { echo "Qt Multimedia QML module missing"; exit 1; }

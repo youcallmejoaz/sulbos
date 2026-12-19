@@ -14,6 +14,18 @@ import org.kde.taskmanager as TaskManager
 PlasmoidItem {
     id: root
 
+    // The names SulbOS uses for its core apps (the menu bar's app name uses the same ones).
+    readonly property var names: ({
+        "org.kde.dolphin": i18n("Files"),
+        "systemsettings": i18n("Settings"),
+        "org.kde.systemsettings": i18n("Settings"),
+        "org.kde.discover": i18n("Store"),
+        "kcm_sulbos_update": i18n("Software Update"),
+        "org.kde.konsole": i18n("Terminal"),
+        "org.kde.kinfocenter": i18n("About This PC"),
+        "brave-browser": i18n("Brave")
+    })
+
     preferredRepresentation: fullRepresentation
     Plasmoid.backgroundHints: "NoBackground"
     Plasmoid.constraintHints: Plasmoid.CanFillArea
@@ -95,7 +107,7 @@ PlasmoidItem {
 
                     PlasmaCore.ToolTipArea {
                         anchors.fill: parent
-                        mainText: tile.model.AppName || tile.model.display || ""
+                        mainText: root.names[String(tile.model.AppId || "").replace(/\.desktop$/, "")] || tile.model.AppName || tile.model.display || ""
                         location: Plasmoid.location
                     }
 

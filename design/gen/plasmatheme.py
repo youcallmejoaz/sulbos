@@ -159,10 +159,12 @@ def panel_svg(tok):
     mask_frame(sh, "", r)
     hints(sh, "", 6, 6, 8, 8)
     # Top edge: the menu bar, nearly clear and flat (D-028).
-    glass_frame(sh, "north-", 0, round(bar["tint_alpha"], 2), 0.0, 0.06, square=True)
+    # macOS Tahoe's menu bar is see-through with no edge line, so the wallpaper shows through.
+    glass_frame(sh, "north-", 0, round(bar["tint_alpha"] * 0.5, 2), 0.0, 0.0, square=True)
     mask_frame(sh, "north-", 0, square=True)
     hints(sh, "north-", 2, 2, 8, 8)
-    shadow_frame(sh, r, 16, 0.22)
+    # One soft shadow (Plasma gives every panel the same one, so it stays light for the menu bar).
+    shadow_frame(sh, r, 12, 0.14)
     return sh.svg()
 
 
@@ -176,6 +178,41 @@ def dialog_svg(tok, radius, material, shadow=26, salpha=0.28):
     return sh.svg()
 
 
+def ring_frame(sh, prefix, r, width, alpha):
+    """An accent-coloured ring around a rounded field (keyboard focus, hover)."""
+    c = r + width
+    k = f'class="ColorScheme-Highlight" fill="none" stroke="currentColor" stroke-opacity="{alpha}" stroke-width="{width}"'
+    h = width / 2
+    arcs = {
+        "topleft": lambda x, y: f'<path d="M{x + h},{y + c} A{c - h},{c - h} 0 0 1 {x + c},{y + h}" {k}/>',
+        "topright": lambda x, y: f'<path d="M{x},{y + h} A{c - h},{c - h} 0 0 1 {x + c - h},{y + c}" {k}/>',
+        "bottomleft": lambda x, y: f'<path d="M{x + h},{y} A{c - h},{c - h} 0 0 0 {x + c},{y + c - h}" {k}/>',
+        "bottomright": lambda x, y: f'<path d="M{x + c - h},{y} A{c - h},{c - h} 0 0 1 {x},{y + c - h}" {k}/>',
+    }
+    for pos, fn in arcs.items():
+        sh.el(f"{prefix}{pos}", c, c, fn)
+    sh.el(f"{prefix}top", 10, c, lambda x, y: f'<rect x="{x}" y="{y}" width="10" height="{width}" class="ColorScheme-Highlight" fill="currentColor" fill-opacity="{alpha}"/>')
+    sh.el(f"{prefix}bottom", 10, c, lambda x, y: f'<rect x="{x}" y="{y + c - width}" width="10" height="{width}" class="ColorScheme-Highlight" fill="currentColor" fill-opacity="{alpha}"/>')
+    sh.el(f"{prefix}left", c, 10, lambda x, y: f'<rect x="{x}" y="{y}" width="{width}" height="10" class="ColorScheme-Highlight" fill="currentColor" fill-opacity="{alpha}"/>')
+    sh.el(f"{prefix}right", c, 10, lambda x, y: f'<rect x="{x + c - width}" y="{y}" width="{width}" height="10" class="ColorScheme-Highlight" fill="currentColor" fill-opacity="{alpha}"/>')
+    sh.el(f"{prefix}center", 10, 10, lambda x, y: "")
+    # The ring sits just outside the field: its margins are the ring's width.
+    hints(sh, prefix, width, width, width, width)
+
+
+def lineedit_svg(tok):
+    """Text fields (search boxes, the lock screen password field): rounded, lightly frosted."""
+    r = tok["radius"]["field"]
+    m = tok["material"]["light"]["regular"]
+    sh = Sheet()
+    glass_frame(sh, "base-", r, round(min(m["tint_alpha"] + 0.25, 0.9), 2), m["highlight"] * 0.5, m["stroke"] + 0.06)
+    mask_frame(sh, "base-", r)
+    hints(sh, "base-", 6, 6, 10, 10)
+    ring_frame(sh, "focus-", r, 3, 0.55)
+    ring_frame(sh, "hover-", r, 3, 0.25)
+    return sh.svg()
+
+
 def main():
     tok = json.loads(Path(sys.argv[1]).read_text())
     out = Path(sys.argv[2])
@@ -184,6 +221,7 @@ def main():
         "dialogs/background.svg": dialog_svg(tok, tok["radius"]["popover"], tok["material"]["use"]["popover"]),
         "widgets/background.svg": dialog_svg(tok, tok["radius"]["control_center_tile"], "thin", 18, 0.18),
         "widgets/tooltip.svg": dialog_svg(tok, 10, "regular", 14, 0.2),
+        "widgets/lineedit.svg": lineedit_svg(tok),
     }
     for rel, content in files.items():
         for base in ("", "translucent/"):

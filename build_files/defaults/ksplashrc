@@ -1,0 +1,5 @@
+# No splash screen after signing in (D-036): Plasma's default one shows the KDE logo, and
+# going straight to the desktop is quicker, like macOS.
+[KSplash]
+Engine=none
+Theme=None
