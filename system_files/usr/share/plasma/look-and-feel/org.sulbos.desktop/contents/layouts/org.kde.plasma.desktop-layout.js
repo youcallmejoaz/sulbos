@@ -36,15 +36,6 @@ dock.lengthMode = "fit";
 dock.alignment = "center";
 dock.floating = true;
 dock.hiding = "none";
-var tasks = dock.addWidget("org.kde.plasma.icontasks");
-tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", [
-    "applications:org.kde.dolphin.desktop",
-    "applications:brave-browser.desktop",
-    "applications:org.kde.discover.desktop",
-    "applications:systemsettings.desktop"
-].join(","));
-tasks.writeConfig("indicateAudioStreams", true);
-tasks.writeConfig("iconSpacing", 1);
+dock.addWidget("org.sulbos.dock");
 dock.addWidget("org.kde.plasma.marginsseparator");
 dock.addWidget("org.kde.plasma.trash");

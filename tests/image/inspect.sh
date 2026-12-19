@@ -72,6 +72,7 @@ find /usr/lib64/qt6/plugins/kwin/effects/plugins -name 'kwin4_effect_shapecorner
 grep -q '^LookAndFeelPackage=org.sulbos.desktop' /etc/xdg/kdeglobals && pass "default desktop layout (menu bar and Dock)" || bad "SulbOS layout not the default"
 [[ -f /usr/share/plasma/desktoptheme/sulbos/translucent/widgets/panel-background.svg ]] && pass "SulbOS glass style" || bad "SulbOS glass style missing"
 grep -q '^name=sulbos' /etc/xdg/plasmarc && pass "glass style is the default" || bad "glass style not the default"
+[[ -f /usr/share/plasma/plasmoids/org.sulbos.dock/contents/ui/main.qml ]] && pass "SulbOS Dock applet" || bad "SulbOS Dock applet missing"
 [[ -f /usr/share/plasma/plasmoids/org.sulbos.logomenu/contents/ui/main.qml ]] && pass "SulbOS menu applet" || bad "SulbOS menu applet missing"
 [[ -f /usr/share/plasma/look-and-feel/org.sulbos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js ]] && pass "SulbOS layout package" || bad "SulbOS layout package missing"
 grep -q "^ColorScheme=SulbOSLight" /etc/xdg/kdeglobals && pass "default colour scheme" || bad "default colour scheme not set"

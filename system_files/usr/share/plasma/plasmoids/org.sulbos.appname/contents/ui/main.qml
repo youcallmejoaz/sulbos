@@ -15,9 +15,10 @@ PlasmoidItem {
 
     TaskManager.TasksModel {
         id: tasks
-        filterByVirtualDesktop: true
-        filterByScreen: true
-        filterByActivity: true
+        // No filters: only the active window matters here.
+        filterByCurrentVirtualDesktop: false
+        filterByScreen: false
+        filterByActivity: false
         groupMode: TaskManager.TasksModel.GroupDisabled
     }
 

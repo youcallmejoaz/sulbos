@@ -245,3 +245,11 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Fonts: Inter for the interface, JetBrains Mono for code, from Fedora's packages.
 * Layout: our global theme `org.sulbos.desktop` sets a full-width menu bar on top and a floating Dock sized to its apps. System defaults are merged into Fedora's `/etc/xdg` files rather than replacing them.
 * Wallpaper: original liquid gradients, light and dark, drawn by `design/gen/wallpaper.py`.
+
+## D-032 Dock: our own small applet on Plasma's task model
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026, after Joel's review of the first screenshots (he wants Mac-level polish on first open).
+* Decision: the Dock uses `org.sulbos.dock`, a QML applet on Plasma's own task model (the model the stock task manager uses), instead of the stock icons-only task manager.
+* Reason: spec 7.3 requires running-indicator dots. In Plasma 6.8.4 the stock task manager draws its indicator as part of each task's background frame, so it can only be a stretched bar; a centred dot is not possible with a style (checked in plasma-desktop v6.8.4 `applets/taskmanager`). Spec 7.3 allows a replacement when stock cannot meet the list.
+* Kept from stock: launching, window activation, grouping, pinned launchers and their order (the task model does this). Ours: drawing, dots, launch bounce, right-click menu (Open or New Window, Keep in Dock or Remove from Dock, Quit).
+* Still to do: drag to reorder and drag out to remove, recent apps section, notification badges, magnification option. Tracked in `KNOWN_ISSUES.md` K-16.

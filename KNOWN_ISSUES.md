@@ -25,7 +25,7 @@ Written for Joel, in plain words. Each item says what it means for you and what 
 * Window buttons show their symbol only on the button under the pointer. macOS shows all three together. Aurorae has no shared hover state; revisit with Aurorae v2 or our own decoration.
 * Window bottom corners: the KDE Rounded Corners effect (D-011, v0.11.0) now rounds all four corners. Check in the VM that its shadow and the frame's shadow do not double up.
 * Windows can be resized from a 1 pixel edge only, or with Alt plus right drag. To fix before shipping.
-* The logo menu in the menu bar is Plasma's app launcher for now, not the short macOS-style menu in spec 7.2.
+* Dock (D-032): no drag to reorder or drag out yet, no recent apps section, no badges, no magnification option.
 * The SulbOS logo is a simple placeholder "S". Joel to decide on a final logo.
 * The first-boot setup wizard (Fedora 45's Plasma Setup, which creates the user account after install) still says "Welcome to Plasma Desktop" and "Powered by Fedora Remix". Restyle it as SulbOS before Phase 4 ships.
 * Folder and file-type icons still need a second look at 100 and 200 percent scale in the VM.
