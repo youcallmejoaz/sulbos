@@ -101,7 +101,10 @@ jobs:
       - name: Update and rollback test (gate 6)
         if: always() && steps.build.outcome == 'success'
         timeout-minutes: 120
-        run: sudo tests/vm/update-rollback-test.sh localhost/sulbos:ci "$PWD/vm-results"
+        # Look work on the Phase 4 branch only needs the screenshots; main always runs the full test.
+        env:
+          SULBOS_PREVIEW: ${{ github.ref_name == 'phase4-prep' && '1' || '' }}
+        run: sudo --preserve-env=SULBOS_PREVIEW tests/vm/update-rollback-test.sh localhost/sulbos:ci "$PWD/vm-results"
 
       - name: VM boot test (gate 4)
         if: always() && steps.build.outcome == 'success' && !contains(github.event.head_commit.message, '[skip boot test]')

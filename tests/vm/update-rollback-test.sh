@@ -217,6 +217,15 @@ set_tablet_mode auto
 state=$(at_keyboard_enabled)
 if [[ $state == true ]]; then echo "PASS built-in keyboard back on after tablet mode"; else echo "FAIL built-in keyboard after tablet mode: $state"; ui_fail=1; fi
 ssh_vm 'journalctl -M sulbostest@.host --user -b --no-pager 2>/dev/null | grep -i "sulbos-tablet-input" | tail -n 5' || true
+# Look previews on a work branch (SULBOS_PREVIEW=1): stop after the screenshots. Anything that
+# can reach a PC still runs the full update and rollback test (main and the publish workflow).
+if [[ ${SULBOS_PREVIEW:-} == 1 ]]; then
+	echo "PREVIEW: screenshots taken; update and rollback steps skipped on this branch"
+	if ((fail || ui_fail)); then echo "Preview: FAIL"; exit 1; fi
+	echo "Preview: PASS"
+	exit 0
+fi
+
 helper download | tee "$work/dl.json"
 if grep -q '"ok": true' "$work/dl.json"; then echo "PASS helper downloaded the update"; else echo "FAIL helper download"; fail=1; fi
 helper apply-at-restart
