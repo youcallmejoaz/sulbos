@@ -8,6 +8,9 @@ for (var j = 0; j < desktopsArray.length; j++) {
     desktopsArray[j].wallpaperPlugin = "org.kde.image";
     desktopsArray[j].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     desktopsArray[j].writeConfig("Image", "file:///usr/share/wallpapers/SulbOS/");
+    // Desktop widgets, top left under the menu bar, on the glass style (D-035).
+    desktopsArray[j].addWidget("org.kde.plasma.calendar", 24, 54, 340, 310);
+    desktopsArray[j].addWidget("org.sulbos.weather", 24, 380, 170, 170);
 }
 
 // Menu bar: top, full width, thin.

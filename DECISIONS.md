@@ -268,3 +268,11 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Reason: Breeze, the stock style, draws every sidebar opaque. Darkly is a maintained fork of Breeze that adds translucent, blurred sidebars and menus, so app layouts and behaviour stay Breeze's. Its own window frame, colours and desktop style are not built or are removed; SulbOS keeps its own (D-031).
 * Alternatives: Kvantum (themes every widget from SVG; heavier and its translucency is per theme, not per sidebar); writing our own style (too much code to keep working).
 * Limits: only Qt widget apps (Files, Text Editor and most KDE apps) get the frosted sidebar. Settings and other Kirigami apps keep a solid sidebar for now. Transparency costs some graphics work, so the "Reduce transparency" switch (spec 9) will set these back to opaque; to check against the spec 11 frame budget in the VM.
+
+## D-035 Desktop widgets: Plasma's calendar and our own small weather widget
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026, from Joel's reference photo (calendar and weather on the desktop).
+* Decision: a new user's desktop gets Plasma's own calendar widget and `org.sulbos.weather`, top left under the menu bar, both on the SulbOS glass style.
+* Reason for our own weather widget: Plasma's weather widget opens empty until a weather provider and station are picked in its settings, which reads as broken on first open. Ours asks for a city right on the widget, then shows the temperature, the condition, and today's high and low, refreshing every 30 minutes. Right-click offers Change City and Celsius or Fahrenheit.
+* Data: Open-Meteo (open-meteo.com), free, no account and no key. Only the chosen city's coordinates are sent, and only to get the forecast. No location detection, no other data, nothing stored outside the widget's own settings. This is a user feature, not telemetry.
+* Limits: if Open-Meteo is unreachable the widget says so with a Try Again button. A fuller Weather app is Phase 7 work.

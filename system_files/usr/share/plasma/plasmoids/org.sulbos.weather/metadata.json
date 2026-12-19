@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "SulbOS" }],
+        "Category": "Environment and Weather",
+        "Description": "Today's weather for one city, on the desktop (D-035). Uses Open-Meteo: no account, no key.",
+        "Icon": "weather-few-clouds",
+        "Id": "org.sulbos.weather",
+        "License": "GPL-3.0-or-later",
+        "Name": "Weather",
+        "Version": "1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

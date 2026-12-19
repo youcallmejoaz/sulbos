@@ -79,6 +79,8 @@ grep -q '^widgetStyle=Darkly' /etc/xdg/kdeglobals && pass "Darkly is the default
 grep -q '^DolphinSidebarOpacity=' /etc/xdg/darklyrc && pass "frosted Files sidebar set" || bad "frosted Files sidebar not set"
 [[ -f /usr/share/plasma/plasmoids/org.sulbos.dock/contents/ui/main.qml ]] && pass "SulbOS Dock applet" || bad "SulbOS Dock applet missing"
 [[ -f /usr/share/plasma/plasmoids/org.sulbos.logomenu/contents/ui/main.qml ]] && pass "SulbOS menu applet" || bad "SulbOS menu applet missing"
+[[ -f /usr/share/plasma/plasmoids/org.sulbos.weather/contents/ui/main.qml ]] && pass "SulbOS weather widget" || bad "SulbOS weather widget missing"
+[[ -d /usr/share/plasma/plasmoids/org.kde.plasma.calendar ]] && pass "calendar widget available" || bad "calendar widget missing (kdeplasma-addons)"
 [[ -f /usr/share/plasma/look-and-feel/org.sulbos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js ]] && pass "SulbOS layout package" || bad "SulbOS layout package missing"
 grep -q "^ColorScheme=SulbOSLight" /etc/xdg/kdeglobals && pass "default colour scheme" || bad "default colour scheme not set"
 grep -q '^theme=__aurorae__svg__sulbos-light' /etc/xdg/kwinrc && pass "default window frame" || bad "default window frame not set"
