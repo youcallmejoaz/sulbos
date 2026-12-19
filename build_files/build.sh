@@ -33,6 +33,9 @@ dnf5 install -y intel-media-driver || dnf5 install -y libva-intel-media-driver
 dnf5 install -y cosign skopeo jq
 systemctl enable sulbos-update-check.timer
 
+### Start menu shows, with Windows when present (D-039, K-20)
+systemctl enable sulbos-boot-menu.service
+
 ### One update path (spec 6.3, DECISIONS.md D-007)
 # Software Update (Phase 2) will be the only way the OS and apps update.
 # Masking works even if a unit is absent, and keeps a later base change from re-enabling it.

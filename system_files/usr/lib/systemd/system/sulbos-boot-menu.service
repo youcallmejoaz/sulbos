@@ -1,0 +1,12 @@
+[Unit]
+Description=SulbOS start menu: show it, with Windows when present (D-039)
+RequiresMountsFor=/boot
+After=boot-efi.mount local-fs.target
+ConditionPathIsDirectory=/boot/grub2
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sulbos-boot-menu
+
+[Install]
+WantedBy=multi-user.target

@@ -183,5 +183,15 @@ if [[ $root_fs != "tmpfs" ]]; then
 	expect_false "non-RAM root folder is refused outside a live session" safe_write_dir /
 fi
 
+# K-17: device matching on real lspci output from the Dell Latitude 3390 2-in-1 (Phase 0).
+RAW_DIR=$(mktemp -d)
+cp "$here/fixtures/lspci-latitude-3390-2in1.txt" "$RAW_DIR/lspci.txt"
+expect_eq "graphics block is only the Intel GPU" "$(lspci_blocks '\[030[02]\]|\[0380\]' | grep -c '^[0-9a-f]')" "1"
+expect_true "graphics block is UHD 620" grep -q 'UHD Graphics 620' <(lspci_blocks '\[030[02]\]|\[0380\]')
+expect_eq "no RAID controller on the Dell" "$(lspci_blocks '\[0104\]' | grep -c '^[0-9a-f]')" "0"
+expect_true "SATA controller found in AHCI mode" grep -q 'AHCI mode' <(lspci_blocks '\[010[1468]\]')
+expect_eq "network block is only the Wi-Fi card" "$(lspci_blocks '\[0280\]' | grep -c '^[0-9a-f]')" "1"
+rm -rf "$RAW_DIR"
+
 printf '\n%s checks, %s failed\n' "$checks" "$fails"
 [[ $fails -eq 0 ]]

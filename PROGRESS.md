@@ -4,9 +4,22 @@ Updated at the end of every session.
 
 ## Current phase
 
-Phase 0 (hardware test) waits for Joel's Dell and one USB stick. Phase 1 (pipeline and safety net) runs in parallel in CI virtual machines (D-022).
+Phase 0 (hardware test) is done: run on Joel's Dell on 19 Dec 2026, 26 PASS, 1 FAIL with a plan (K-19), 3 not tested for lack of equipment (headphones, external screen) or time (sleep). Joel's agreement to the K-19 plan closes the exit (spec 13); asked 19 Dec. Phase 1 is done and Phase 2 is done in CI apart from one automated button test. Phase 4 runs on its own branch (D-022, D-030).
+
+Before Phase 3 (install) can start, from Joel: the Windows app list (`windows-apps.csv`, Part B of the Phase 0 guide) so `APPS_REPORT.md` can be filled; the Windows speed baseline (D-027); the BitLocker recovery key saved if Windows is encrypted; a backup of his files; and his go-ahead. The USB stick's media check failed once during Phase 0 (the live session still worked), so the installer stick is written again and checked before installing.
+
+Phase 3 inputs from Joel, 19 Dec 2026: Windows app list mapped in `APPS_REPORT.md` (raw list kept private); BitLocker off; 105 GB free on C:; Windows baseline in `docs/PERFORMANCE.md`. First published image: `ghcr.io/youcallmejoaz/sulbos:testing` at sha256:9aaa2971…, keyless signature verified in run 50436345453. Install path proven in CI run 50450947139 (D-029): stock Kinoite switches to SulbOS and keeps the account, files and computer name. Install steps: `docs/PHASE3_GUIDE.md`. Joel said "Publish it" on 19 Dec 2026 at 06:12 UTC: `stable` now points to the tested image sha256:9aaa2971… (tag testing-20261219-f668e15, run 50453241877), the same digest the install-path run 50452321509 switched to and passed. Joel can follow the install guide.
 
 What Joel must do on his PC right now: no action. Nothing has been installed or changed on it.
+
+Session 4, 19 Dec 2026 (Claude Code inside the Fedora KDE 45 live USB session on Joel's Dell; one-stick path, files in RAM under ~/Downloads/sulbos-main):
+
+* Phase 0 hardware checks run on the real Dell Latitude 3390 2-in-1 (BIOS 1.35.1, UEFI, Secure Boot off, AHCI, i5-8250U, 8 GB, UHD 620, 224 GB TEAM SATA SSD, QCA6174 Wi-Fi and Bluetooth). Result in `HARDWARE_REPORT.md`: 26 PASS, 1 FAIL, 3 UNKNOWN.
+* Evidence: `tools/hw-audit.sh --quick` output; `--watch-flip 30` showed KWin tablet mode false, true, false as Joel flipped and folded back; `monitor-sensor` plus `kscreen-doctor` recorded all four positions (normal, left-up, bottom-up, right-up) and screen rotations 1, 2, 4, 8, with Joel confirming upright text; sysfs logs of brightness, keyboard light and volume while Joel pressed the keys; Joel's answers for speakers, microphone, camera, touch, touchpad, on-screen keyboard.
+* FAIL: built-in keyboard still types in tablet mode (K-19, plan: disable keyboard and touchpad through KWin while in tablet mode).
+* UNKNOWN: headphones and external display (no equipment at hand), sleep and wake (run after saving the report).
+* Found: script text bug on GNU Awk 5.4.1 mislabels rows 6 to 8 and says RAID instead of AHCI (K-17, rows corrected by hand). sudo asks for a password in this live session, so RAM slots and raw libinput events were not read. Small sound and brightness details to recheck (K-18).
+* Not done: Part B (`windows-apps.csv`) and `APPS_REPORT.md` still wait on Joel.
 
 Session 3, 18 to 19 Dec 2026 (cloud, branch `phase2-updater`; Phase 4 work on `phase4-prep`):
 

@@ -61,7 +61,30 @@ To be written when Phase 2 starts.
 
 ## Phase 3: install on Joel's PC
 
-To be written when Phase 3 starts.
+First checks after the switch to SulbOS (19 Dec 2026). Short steps, one at a time.
+
+### It is SulbOS, and it can go back
+
+- [ ] Open Konsole, type `sudo bootc status`, press Enter. Expected: "Booted image: ghcr.io/youcallmejoaz/sulbos:stable", and a "Rollback" line with Fedora Kinoite.
+- [ ] In Konsole, type `systemctl status greenboot-healthcheck` and press Enter. Expected: green "active (exited)" and no red lines.
+- [ ] Open System Settings and find Software Update. Expected: the page opens and says SulbOS is up to date, or offers a newer version.
+
+### Everyday basics
+
+- [ ] Click the network icon. Expected: your Wi-Fi is connected and a website opens in Brave.
+- [ ] Open Brave, then Settings, then Sync, and join with your sync code from Windows. Expected: your bookmarks and passwords appear within a few minutes.
+- [ ] Play a sound or a YouTube video. Expected: you hear it, including the very start of short sounds.
+- [ ] Press the volume keys. Expected: the volume changes and a small indicator appears on screen.
+- [ ] Press the brightness keys all the way down. Expected: the screen gets dark but never fully black.
+- [ ] Close the lid for 10 seconds, then open it. Expected: the screen comes back and Wi-Fi reconnects within about 20 seconds.
+
+### Windows is still there
+
+- [ ] Restart and press F12 at the Dell logo, then pick Windows Boot Manager. Expected: Windows starts with all your files. (After the next update, a menu with Windows shows by itself at every start, D-039.)
+
+### Speed against Windows
+
+- [ ] Time the same steps as on Windows with one stopwatch run: power button to login, login to a usable desktop, then opening Brave, Files and Settings. Expected: under Windows' 50 to 55 seconds. Then open System Monitor and note the memory in use. Expected: well under Windows' 4.2 GB.
 
 ## Phase 4: macOS look
 

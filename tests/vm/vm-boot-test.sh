@@ -71,6 +71,8 @@ check "graphical target reached" 'systemctl is-active graphical.target'
 # shellcheck disable=SC2016 # expands inside the VM, on purpose
 check "OS updater timers masked" '[ "$(systemctl is-enabled rpm-ostreed-automatic.timer)" = masked ]'
 check "Brave runs" 'brave-browser --version'
+check "start menu shown at every start (D-039)" 'grep -q "^set timeout=5" /boot/grub2/custom.cfg'
+check "Wi-Fi power saving off (K-21)" 'NetworkManager --print-config 2>/dev/null | grep -Eq "wifi.powersave ?= ?2"'
 
 # Software Update only accepts SulbOS-signed images (D-023): check with the real
 # published image and with an unsigned one, using the settings shipped in the image.

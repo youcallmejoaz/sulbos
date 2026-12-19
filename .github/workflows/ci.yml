@@ -40,6 +40,10 @@ jobs:
       - name: Unit tests
         run: |
           for t in $(git ls-files 'tests/tools/test_*.sh'); do bash "$t"; done
+          # Again with GNU Awk, the awk of Fedora's live session (K-17).
+          sudo apt-get install -y -q gawk >/dev/null
+          mkdir -p "$RUNNER_TEMP/gawk" && ln -sf "$(command -v gawk)" "$RUNNER_TEMP/gawk/awk"
+          PATH="$RUNNER_TEMP/gawk:$PATH" bash tests/tools/test_hw_audit.sh
 
       - name: Theme files match the design tokens
         run: bash design/gen/check.sh

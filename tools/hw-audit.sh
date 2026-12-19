@@ -195,7 +195,10 @@ lspci_blocks() {
 	local re=$1 file
 	file=$(raw_path lspci)
 	[[ -r $file ]] || return 0
-	awk -v re="$re" '
+	# The regex goes in through the environment, not awk -v: -v turns "\[" into "[" on
+	# GNU Awk 5.4, which made every device match (K-17).
+	HWA_RE=$re awk '
+		BEGIN { re = ENVIRON["HWA_RE"] }
 		/^[^ \t]/ { inblk = ($0 ~ re); if (inblk) print; next }
 		inblk { print }
 	' "$file"
