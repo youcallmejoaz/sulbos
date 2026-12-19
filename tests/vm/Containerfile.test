@@ -1,15 +1,15 @@
 # Test-only image for the VM boot test. Never published.
 # Adds an SSH server so CI can log in and check the running system.
+# One RUN step only: on some CI hosts every extra layer on the full image costs minutes.
+# Test machines only: no screen lock, autologin of the test user, SSH, no first-boot wizard or
+# Welcome Center window. Real installs keep all of these.
 ARG SULBOS_IMAGE=localhost/sulbos:ci
 FROM ${SULBOS_IMAGE}
-COPY ci-autologin.conf /etc/plasmalogin.conf.d/50-ci-autologin.conf
-COPY ci-kscreenlockerrc /etc/xdg/kscreenlockerrc
-COPY ci-powerdevilrc /etc/xdg/powerdevilrc
-COPY ci-testuser.service /etc/systemd/system/ci-testuser.service
-RUN systemctl enable ci-testuser.service
-# Test machines only: skip the first-boot "Welcome to Plasma" setup (plasma-setup), which
-# otherwise signs in its own setup account instead of the test user. Real installs keep it.
-RUN touch /etc/plasma-setup-done && (systemctl disable plasma-setup.service 2>/dev/null || true)
-# Test machines only: no KDE Welcome Center window over the screenshots.
-RUN rm -f /etc/xdg/autostart/org.kde.plasma-welcome.desktop
-RUN systemctl enable sshd.service
+RUN --mount=type=bind,source=.,target=/ci \
+    install -Dm0644 /ci/ci-autologin.conf /etc/plasmalogin.conf.d/50-ci-autologin.conf && \
+    install -Dm0644 /ci/ci-kscreenlockerrc /etc/xdg/kscreenlockerrc && \
+    install -Dm0644 /ci/ci-powerdevilrc /etc/xdg/powerdevilrc && \
+    install -Dm0644 /ci/ci-testuser.service /etc/systemd/system/ci-testuser.service && \
+    systemctl enable ci-testuser.service sshd.service && \
+    touch /etc/plasma-setup-done && (systemctl disable plasma-setup.service 2>/dev/null || true) && \
+    rm -f /etc/xdg/autostart/org.kde.plasma-welcome.desktop
