@@ -151,8 +151,10 @@ done
 if ssh_vm 'pgrep -u sulbostest -x plasmashell >/dev/null'; then echo "PASS test user reached the Plasma desktop"; else echo "FAIL Plasma desktop did not start for the test user"; ui_fail=1; ui_diag; fi
 sleep 20
 screenshot desktop
+if ssh_vm 'pgrep -u sulbostest -x plasma-welcome >/dev/null'; then echo "FAIL KDE Welcome Center opened by itself"; ui_fail=1; else echo "PASS no KDE Welcome Center window"; fi
 echo "-- desktop shell messages (look review)"
-ssh_vm 'ls /usr/share/plasma/plasmoids/ | grep -i sulbos; journalctl -M sulbostest@.host --user -b --no-pager 2>/dev/null | grep -iE "sulbos|logomenu|qml|plasmoid|applet" | tail -n 40' || true
+ssh_vm 'ls /usr/share/plasma/plasmoids/ | grep -i sulbos; journalctl -b --no-pager _UID="$(id -u sulbostest)" 2>/dev/null | grep -iE "sulbos|logomenu|qml|plasmoid|applet|welcome" | tail -n 40' || true
+ssh_vm 'echo "-- menu bar and clock settings"; grep -A3 -E "^\[PlasmaViews\]\[Panel" /home/sulbostest/.config/plasmashellrc 2>/dev/null | head -n 20; grep -E "thickness|autoFontAndSize|fontSize" /home/sulbostest/.config/plasma-org.kde.plasma.desktop-appletsrc /home/sulbostest/.config/plasmashellrc 2>/dev/null | head -n 20' || true
 ssh_vm 'echo "-- settings migrations for the test user"; cat /home/sulbostest/.local/state/sulbos/migrations.applied 2>&1; journalctl -M sulbostest@.host --user -b --no-pager 2>/dev/null | grep -i "sulbos-migrate" | tail -n 5' || true
 ssh_vm 'systemd-run --machine=sulbostest@.host --user --unit=ci-kcm --collect kcmshell6 kcm_sulbos_update' || true
 sleep 20
@@ -169,6 +171,7 @@ ssh_vm 'systemctl --user -M sulbostest@.host stop ci-files' >/dev/null 2>&1 || t
 ssh_vm 'loginctl lock-sessions' >/dev/null 2>&1 || true
 sleep 8
 screenshot lockscreen
+ssh_vm 'echo "-- lock screen messages"; journalctl -b --no-pager | grep -iE "kscreenlocker|greet|LockScreen" | tail -n 25' || true
 ssh_vm 'loginctl unlock-sessions' >/dev/null 2>&1 || true
 sleep 3
 # Live wallpaper (D-037, optional): switch to it, check that it moves, switch back.

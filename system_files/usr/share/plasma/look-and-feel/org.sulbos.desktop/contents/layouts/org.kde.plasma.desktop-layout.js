@@ -30,6 +30,11 @@ clock.writeConfig("showDate", true);
 clock.writeConfig("dateDisplayFormat", "BesideTime");
 clock.writeConfig("dateFormat", "custom");
 clock.writeConfig("customDateFormat", "ddd d MMM");
+// A fixed, menu-bar-sized font: the automatic size grows with the bar and looked huge.
+clock.writeConfig("autoFontAndSize", false);
+clock.writeConfig("fontFamily", "Inter");
+clock.writeConfig("fontWeight", 500);
+clock.writeConfig("fontSize", 10);
 
 // Dock: bottom, centred, floating, sized to its content.
 var dock = new Panel;

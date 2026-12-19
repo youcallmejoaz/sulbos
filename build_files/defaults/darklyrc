@@ -2,5 +2,5 @@
 # "Reduce transparency" in Settings will turn these off (spec 9, heavy effects are optional).
 [Style]
 CornerRadius=10
-DolphinSidebarOpacity=55
+DolphinSidebarOpacity=72
 MenuOpacity=82

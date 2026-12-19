@@ -73,6 +73,7 @@ grep -q '^LookAndFeelPackage=org.sulbos.desktop' /etc/xdg/kdeglobals && pass "de
 [[ -f /usr/share/plasma/desktoptheme/sulbos/translucent/widgets/panel-background.svg ]] && pass "SulbOS glass style" || bad "SulbOS glass style missing"
 grep -q '^name=sulbos' /etc/xdg/plasmarc && pass "glass style is the default" || bad "glass style not the default"
 grep -q 'SulbOS (D-033)' /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreenUi.qml && pass "lock screen layout patched" || bad "lock screen layout not patched"
+echo "-- lock screen files (the greeter may load any of these):"; find /usr/share/plasma /usr/lib64/qt6/qml -name "LockScreen*.qml" 2>/dev/null
 grep -q 'wallpapers/SulbOS' /etc/xdg/kscreenlockerrc && pass "lock screen uses the SulbOS wallpaper" || bad "lock screen wallpaper not set"
 grep -q 'wallpapers/SulbOS' /usr/lib/plasmalogin/plasmalogin.conf.d/50-sulbos.conf && pass "login screen uses the SulbOS wallpaper" || bad "login screen wallpaper not set"
 ls /usr/lib64/qt6/plugins/styles/ 2>/dev/null | grep -qi darkly && pass "Darkly widget style built" || bad "Darkly widget style missing"
@@ -81,7 +82,8 @@ grep -q '^DolphinSidebarOpacity=' /etc/xdg/darklyrc && pass "frosted Files sideb
 [[ -f /usr/share/plasma/plasmoids/org.sulbos.dock/contents/ui/main.qml ]] && pass "SulbOS Dock applet" || bad "SulbOS Dock applet missing"
 [[ -f /usr/share/plasma/plasmoids/org.sulbos.logomenu/contents/ui/main.qml ]] && pass "SulbOS menu applet" || bad "SulbOS menu applet missing"
 grep -q '^NAME="SulbOS"' /usr/lib/os-release && grep -q '^ID=' /usr/lib/os-release && pass "system name is SulbOS" || bad "system name not SulbOS"
-[[ ! -e /etc/xdg/autostart/org.kde.plasma-welcome.desktop ]] && pass "KDE Welcome Center does not open by itself" || bad "KDE Welcome Center still opens"
+[[ ! -e /etc/xdg/autostart/org.kde.plasma-welcome.desktop ]] && pass "KDE Welcome Center autostart removed" || bad "KDE Welcome Center autostart still there"
+grep -qx 'ShowUpdatePage=false' /etc/xdg/plasma-welcomerc 2>/dev/null && grep -qx 'LastSeenVersion=99.0.0' /etc/xdg/plasma-welcomerc && pass "KDE Welcome Center does not open by itself (kded)" || bad "KDE Welcome Center kded module still opens it"
 [[ -s /usr/share/plasma/wallpapers/org.sulbos.live/contents/videos/sulbos-light.webm && -s /usr/share/plasma/wallpapers/org.sulbos.live/contents/videos/sulbos-dark.webm ]] && pass "live wallpaper and its videos" || bad "live wallpaper videos missing"
 [[ -x /usr/libexec/sulbos-tablet-input && -f /etc/xdg/autostart/sulbos-tablet-input.desktop ]] && pass "tablet mode keyboard service installed (K-19)" || bad "tablet mode keyboard service missing"
 [[ -x /usr/libexec/sulbos-migrate && -f /etc/xdg/autostart/sulbos-migrate.desktop && -f /usr/share/sulbos/migrations/0001-sulbos-look.sh ]] && pass "settings migrations installed" || bad "settings migrations missing"

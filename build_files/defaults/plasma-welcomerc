@@ -1,0 +1,6 @@
+# KDE Welcome Center is opened by a background module (kded), not only by its autostart file.
+# A high "last seen" version and no update page stop it opening by itself (D-036).
+# It can still be opened from the app menu.
+[General]
+LastSeenVersion=99.0.0
+ShowUpdatePage=false

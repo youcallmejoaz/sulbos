@@ -69,8 +69,12 @@ PlasmoidItem {
         menu.openRelative();
     }
 
+    // The logo ships inside the applet and is tinted with the text colour, so it shows in light
+    // and dark whatever icon theme is active (the theme lookup left the menu bar blank in CI).
     compactRepresentation: Kirigami.Icon {
-        source: Plasmoid.icon
+        source: Qt.resolvedUrl("../images/logo.svg")
+        isMask: true
+        color: Kirigami.Theme.textColor
         active: mouse.containsMouse
         Layout.preferredWidth: Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing * 2
         MouseArea {
