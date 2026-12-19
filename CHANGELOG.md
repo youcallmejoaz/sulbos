@@ -2,6 +2,13 @@
 
 Plain English notes for Joel. Newest first. Each entry ends with what you must do on your PC.
 
+## 19 December 2026: your Dell passed the hardware test (Phase 0)
+
+* Your Dell was tested with Linux from a USB stick. Wi-Fi, Bluetooth, speakers, microphone, camera, touchscreen, touchpad gestures, brightness, volume and keyboard-light keys, battery, flipping into tablet mode, and screen rotation all work.
+* One thing does not work yet: in tablet mode the keyboard behind the screen still types. SulbOS will switch it off while you use tablet mode.
+* Not tested yet: wired headphones and an external screen.
+* What you must do on your PC: no action.
+
 ## 19 December 2026: Software Update works in the test machine (Phase 2)
 
 * A new Software Update page in System Settings shows your version, checks for updates, downloads them, and installs them at your next restart. It warns you before a big download on a metered connection.
