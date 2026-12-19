@@ -6,6 +6,10 @@ ConditionPathIsDirectory=/boot/grub2
 
 [Service]
 Type=oneshot
+# Image-based Fedora mounts /boot read-only. This service gets its own private view of the
+# mounts in which /boot is writable; the rest of the system keeps it read-only.
+PrivateMounts=yes
+ReadWritePaths=/boot
 ExecStart=/usr/libexec/sulbos-boot-menu
 
 [Install]

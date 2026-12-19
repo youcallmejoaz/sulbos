@@ -17,6 +17,13 @@ end='### END SulbOS boot menu ###'
 
 [[ -d $grubdir ]] || { echo "sulbos-boot-menu: no $grubdir, nothing to do"; exit 0; }
 
+# /boot is read-only on image-based Fedora. The service runs in its own private mount view
+# (PrivateMounts=yes), so making /boot writable here does not change it for anything else.
+if ! touch "$grubdir/.sulbos-write-test" 2>/dev/null; then
+	mount -o remount,rw /boot || { echo "sulbos-boot-menu: /boot is read-only and could not be made writable"; exit 1; }
+fi
+rm -f "$grubdir/.sulbos-write-test"
+
 block="$begin
 set timeout_style=menu
 set timeout=5"
