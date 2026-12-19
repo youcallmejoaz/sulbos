@@ -20,6 +20,17 @@ Session 3, 18 to 19 Dec 2026 (cloud, branch `phase2-updater`; Phase 4 work on `p
 
 What Joel must do on his PC right now: no action.
 
+Session 3, continued 19 Dec 2026 (branch `phase4-prep`, after Joel's review of the first look and his photos of a current Mac):
+
+* Glass style (frosted rounded Dock, clear menu bar, frosted popups and widgets, soft shadows); our own Dock applet with dots under open apps (D-032); bold app name in the menu bar.
+* Lock screen like his photo: date over a large time near the top, picture and password low (D-033, a zero-fuzz patch that fails the build if Plasma changes the file).
+* Frosted Files sidebar and menus with the Darkly widget style from a pinned commit (D-034).
+* Calendar and our own weather widget on the desktop (D-035); login screen wallpaper.
+* Settings migrations (spec 6.5, D-036): the look reaches an existing account (Joel's, made on stock Kinoite) with a backup and an automatic undo on rollback. Unit tests pass (`tests/tools/test_sulbos_migrate.sh`, 13 checks). System name SulbOS; KDE Welcome Center no longer opens by itself.
+* Optional live wallpaper (D-037), off by default, pauses on battery and behind full windows.
+* CI: QML and desktop file checks inside the built image (gate 2).
+* Evidence still owed: the phase4 CI run with screenshots of all of the above (in progress at the end of this session).
+
 Session 2, 18 Dec 2026 (cloud, branch `phase1-pipeline`, merged to `main` for publishing):
 
 * Image `sulbos` on `kinoite-main:45` pinned by digest (Fedora 45, Plasma 6.8.4, kernel 7.3.9, bootc 1.17.1), with Brave (D-010), greenboot with a local-only health check (D-008), Intel video driver, all automatic update timers masked (D-007).
