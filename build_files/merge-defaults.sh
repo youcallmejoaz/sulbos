@@ -14,7 +14,11 @@ for src in "$dir"/*; do
 		fi
 		key=${line%%=*}
 		value=${line#*=}
-		kwriteconfig6 --file "$file" --group "$group" --key "$key" -- "$value"
+		# Nested groups are written [A][B][C]; pass each as its own --group.
+		groups=()
+		IFS=$'\x1f' read -r -a parts <<<"${group//][/$'\x1f'}"
+		for g in "${parts[@]}"; do groups+=(--group "$g"); done
+		kwriteconfig6 --file "$file" "${groups[@]}" --key "$key" -- "$value"
 	done <"$src"
 	echo "== $file"
 	cat "$file"

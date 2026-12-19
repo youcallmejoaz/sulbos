@@ -26,6 +26,7 @@ Written for Joel, in plain words. Each item says what it means for you and what 
 * Window bottom corners: the KDE Rounded Corners effect (D-011, v0.11.0) now rounds all four corners. Check in the VM that its shadow and the frame's shadow do not double up.
 * Windows can be resized from a 1 pixel edge only, or with Alt plus right drag. To fix before shipping.
 * Dock (D-032): no drag to reorder or drag out yet, no recent apps section, no badges, no magnification option.
+* Lock screen (D-033): the layout matches the reference photo, but the wallpaper is still, not a moving video, and the password field still uses Plasma's own style. A video wallpaper option is still to do.
 * The SulbOS logo is a simple placeholder "S". Joel to decide on a final logo.
 * The first-boot setup wizard (Fedora 45's Plasma Setup, which creates the user account after install) still says "Welcome to Plasma Desktop" and "Powered by Fedora Remix". Restyle it as SulbOS before Phase 4 ships.
 * Folder and file-type icons still need a second look at 100 and 200 percent scale in the VM.

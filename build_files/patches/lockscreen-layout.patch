@@ -1,0 +1,64 @@
+--- a/LockScreenUi.qml
++++ b/LockScreenUi.qml
+@@ -24,6 +24,7 @@
+ 
+ import org.kde.plasma.private.sessions
+ import org.kde.breeze.components
++import org.kde.plasma.clock as PlasmaClock
+ 
+ Item {
+     id: lockScreenUi
+@@ -268,13 +269,40 @@
+             }
+         }
+ 
+-        Clock {
++        // SulbOS (D-033): date above a large time, near the top, like a phone lock screen.
++        ColumnLayout {
+             id: clock
+             property Item shadow: clockShadow
+-            visible: y > 0 && config.alwaysShowClock
++            visible: config.alwaysShowClock
+             anchors.horizontalCenter: parent.horizontalCenter
+-            y: (mainBlock.userList.y + mainStack.y)/2 - height/2
+-            Layout.alignment: Qt.AlignBaseline
++            y: lockScreenRoot.height * 0.08
++            spacing: 0
++
++            PlasmaComponents3.Label {
++                text: Qt.formatDate(sulbosTime.dateTime, "ddd d MMM")
++                textFormat: Text.PlainText
++                font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 2.2)
++                font.weight: Font.DemiBold
++                color: "white"
++                Layout.alignment: Qt.AlignHCenter
++            }
++            PlasmaComponents3.Label {
++                text: Qt.formatTime(sulbosTime.dateTime, Qt.locale(), Locale.ShortFormat)
++                textFormat: Text.PlainText
++                font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 11)
++                font.weight: Font.DemiBold
++                font.letterSpacing: -4.0
++                font.features: Object.assign({}, Kirigami.Theme.defaultFont.features, { "tnum": 1 })
++                color: "white"
++                opacity: 0.92
++                renderType: Text.NativeRendering
++                Layout.alignment: Qt.AlignHCenter
++                Layout.topMargin: -Kirigami.Units.gridUnit
++            }
++            PlasmaClock.Clock {
++                id: sulbosTime
++                trackSeconds: false
++            }
+         }
+ 
+         ListModel {
+@@ -316,6 +344,8 @@
+ 
+             initialItem: MainBlock {
+                 id: mainBlock
++                // SulbOS (D-033): picture, name and password sit low on the screen.
++                transform: Translate { y: lockScreenRoot.height * 0.24 }
+                 lockScreenUiVisible: lockScreenRoot.uiVisible
+ 
+                 showUserList: userList.y + mainStack.y > 0

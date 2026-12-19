@@ -164,6 +164,12 @@ ssh_vm 'systemd-run --machine=sulbostest@.host --user --unit=ci-files --collect 
 sleep 15
 screenshot files
 ssh_vm 'systemctl --user -M sulbostest@.host stop ci-files' >/dev/null 2>&1 || true
+# Lock screen (spec 7.8), then unlock by ending the lock for the next steps.
+ssh_vm 'loginctl lock-sessions' >/dev/null 2>&1 || true
+sleep 8
+screenshot lockscreen
+ssh_vm 'loginctl unlock-sessions' >/dev/null 2>&1 || true
+sleep 3
 helper download | tee "$work/dl.json"
 if grep -q '"ok": true' "$work/dl.json"; then echo "PASS helper downloaded the update"; else echo "FAIL helper download"; fail=1; fi
 helper apply-at-restart
