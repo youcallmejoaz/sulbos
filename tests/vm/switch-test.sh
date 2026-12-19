@@ -79,6 +79,8 @@ ssh_vm '. /etc/os-release; echo "Booted: $PRETTY_NAME"; bootc status 2>&1 | head
 ssh_vm 'useradd -m -c "Test Person" person && echo "made on Kinoite" > /var/home/person/keep-me.txt && chown person: /var/home/person/keep-me.txt'
 ssh_vm 'hostnamectl set-hostname joel-dell-test'
 ssh_vm 'echo "-- failed services on stock Kinoite"; systemctl --failed --no-pager' || true
+# Services that already fail on stock Kinoite in this VM (mcelog fails in QEMU) are not SulbOS's doing.
+ssh_vm 'systemctl --failed --no-legend --plain | cut -d" " -f1 | sort' >"$work/failed-before" || true
 # The test copy enables SSH in its image defaults, which a switch replaces with SulbOS's.
 # A second, local "wants" link is Joel-style local setting, which the switch keeps.
 ssh_vm 'systemctl add-wants graphical.target sshd.service && ls -l /etc/systemd/system/graphical.target.wants/'
@@ -96,7 +98,10 @@ check "account kept" ssh_vm 'id person >/dev/null'
 check "file in the home folder kept" ssh_vm 'grep -q "made on Kinoite" /var/home/person/keep-me.txt'
 check "computer name kept" ssh_vm 'test "$(hostname)" = joel-dell-test'
 check "login screen running" ssh_vm 'systemctl is-active display-manager.service >/dev/null'
-check "no failed services" ssh_vm 'test -z "$(systemctl --failed --no-legend --plain)"'
+ssh_vm 'systemctl --failed --no-legend --plain | cut -d" " -f1 | sort' >"$work/failed-after" || true
+new_failed=$(comm -13 "$work/failed-before" "$work/failed-after")
+check "no new failed services (stock Kinoite already had: $(paste -sd ' ' "$work/failed-before"))" test -z "$new_failed"
+[[ -z $new_failed ]] || echo "New failed services: $new_failed"
 check "Kinoite kept as the previous version (one-step rollback)" ssh_vm 'bootc status --json | grep -q "rollback" && bootc status 2>&1 | grep -qi kinoite'
 ssh_vm 'systemctl --failed --no-pager; for u in $(systemctl --failed --no-legend --plain | cut -d" " -f1); do echo "-- $u"; systemctl cat "$u" 2>&1 | head -n 30; journalctl -b -u "$u" --no-pager | tail -n 20; done; ls -l /dev/mcelog 2>&1; journalctl -b -p err --no-pager | tail -n 30' || true
 echo "-- same check on stock Kinoite is in the first boot log above"

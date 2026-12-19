@@ -8,7 +8,7 @@ Phase 0 (hardware test) is done: run on Joel's Dell on 19 Dec 2026, 26 PASS, 1 F
 
 Before Phase 3 (install) can start, from Joel: the Windows app list (`windows-apps.csv`, Part B of the Phase 0 guide) so `APPS_REPORT.md` can be filled; the Windows speed baseline (D-027); the BitLocker recovery key saved if Windows is encrypted; a backup of his files; and his go-ahead. The USB stick's media check failed once during Phase 0 (the live session still worked), so the installer stick is written again and checked before installing.
 
-Phase 3 inputs from Joel, 19 Dec 2026: Windows app list mapped in `APPS_REPORT.md` (raw list kept private); BitLocker off; 105 GB free on C:; Windows baseline in `docs/PERFORMANCE.md`. First published image: `ghcr.io/youcallmejoaz/sulbos:testing` at sha256:9aaa2971…, keyless signature verified in run 50436345453. Before the install steps go to Joel: the install-path test (`.github/workflows/install-path.yml`) must pass, proving stock Kinoite switches to SulbOS and keeps the account and files.
+Phase 3 inputs from Joel, 19 Dec 2026: Windows app list mapped in `APPS_REPORT.md` (raw list kept private); BitLocker off; 105 GB free on C:; Windows baseline in `docs/PERFORMANCE.md`. First published image: `ghcr.io/youcallmejoaz/sulbos:testing` at sha256:9aaa2971…, keyless signature verified in run 50436345453. Install path proven in CI run 50450947139 (D-029): stock Kinoite switches to SulbOS and keeps the account, files and computer name. Install steps: `docs/PHASE3_GUIDE.md`. Waiting on Joel's go-ahead to publish the tested image as `stable` (first stable publish needs his yes) and his yes to shrink Windows.
 
 What Joel must do on his PC right now: no action. Nothing has been installed or changed on it.
 

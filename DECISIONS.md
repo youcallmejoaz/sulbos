@@ -227,6 +227,7 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Finding: building our own installer ISO with bootc-image-builder fails, because the base (`kinoite-main`, now on the Fedora Remix preview images, D-001) reports itself as "fedora-remix-45", which the image builder has no installer repositories for (CI run 50357142467).
 * Decision: in Phase 3, install with Fedora's official Kinoite 45 installer from the same USB stick used for Phase 0. Its installer handles the dual boot next to Windows and makes a separate /boot with a Btrfs root, which updates need (K-15). Then one command switches the PC to `ghcr.io/youcallmejoaz/sulbos:stable`. This is the route Universal Blue documents for moving to a custom image.
 * Check at Phase 3: that Fedora still publishes a Kinoite 45 installer, and that the switch works in CI from a stock Kinoite VM first.
+* Checked 19 Dec 2026: Fedora publishes `Fedora-Kinoite-Installer-45-1.4.x86_64.iso` (3.4 GB). CI run 50450947139 (`install-path.yml`): stock Kinoite 45 on the real disk layout switched to `ghcr.io/youcallmejoaz/sulbos:testing` (3.7 GB download), booted SulbOS, passed the health check, kept the account, a home folder file and the computer name, and kept Kinoite as the rollback. The only failed service (mcelog) fails the same way on stock Kinoite in the VM.
 * Later option: a branded SulbOS installer (for example with Universal Blue's Titanoboa) if Joel wants one. Not needed to install.
 
 ## D-030 Install at Phase 3 with the plain desktop; the Mac look arrives as an update
