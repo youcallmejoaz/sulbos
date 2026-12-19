@@ -133,7 +133,7 @@ ICONS = {
 # Theme icon names that point at each SulbOS icon.
 NAMES = {
     "sulbos-files": ["org.kde.dolphin", "system-file-manager", "file-manager", "folder-open-app"],
-    "sulbos-settings": ["systemsettings", "preferences-system", "org.kde.systemsettings", "preferences-desktop"],
+    "sulbos-settings": ["systemsettings", "org.kde.systemsettings"],
     "sulbos-store": ["org.kde.discover", "plasmadiscover", "softwarecenter", "system-software-install", "applications-store"],
     "sulbos-update": ["system-software-update", "sulbos-software-update"],
     "sulbos-mail": ["internet-mail", "mail-client", "org.kde.kmail2", "evolution", "thunderbird"],

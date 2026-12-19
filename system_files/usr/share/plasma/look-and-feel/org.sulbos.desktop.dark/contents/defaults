@@ -1,0 +1,15 @@
+[kdeglobals][General]
+ColorScheme=SulbOSDark
+
+[kdeglobals][Icons]
+Theme=SulbOS
+
+[kdeglobals][KDE]
+widgetStyle=Darkly
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__sulbos-dark
+
+[plasmarc][Theme]
+name=sulbos

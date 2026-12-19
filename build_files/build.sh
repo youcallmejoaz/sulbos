@@ -75,6 +75,10 @@ grep -q '^NAME="SulbOS"' /usr/lib/os-release || { echo "os-release not branded";
 # KDE's Welcome Center opens on first login and after Plasma updates, branded KDE.
 # SulbOS shows its own What's New in Software Update instead (spec 6.3).
 rm -f /etc/xdg/autostart/org.kde.plasma-welcome.desktop
+# Settings app: its own icon name. KDE's file uses "preferences-system", and a SulbOS icon
+# under that generic name also stood in for every Settings page icon starting with it.
+sed -i 's/^Icon=preferences-system$/Icon=systemsettings/' /usr/share/applications/systemsettings.desktop
+grep -qx 'Icon=systemsettings' /usr/share/applications/systemsettings.desktop || { echo "Settings icon not set"; exit 1; }
 
 # Record what is enabled, for the CI log
 systemctl list-unit-files --type=timer --no-pager || true

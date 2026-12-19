@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "SulbOS" }],
+        "Category": "",
+        "Description": "SulbOS in dark: dark colours and window frame, same menu bar, Dock and icons.",
+        "Id": "org.sulbos.desktop.dark",
+        "License": "GPL-3.0-or-later",
+        "Name": "SulbOS Dark",
+        "Version": "1"
+    },
+    "X-Plasma-APIVersion": "2"
+}

@@ -16,4 +16,7 @@ Theme=SulbOS
 
 [KDE]
 LookAndFeelPackage=org.sulbos.desktop
+# Settings > Quick Settings offers these two (and Automatic), instead of KDE's Breeze pair.
+DefaultLightLookAndFeel=org.sulbos.desktop
+DefaultDarkLookAndFeel=org.sulbos.desktop.dark
 widgetStyle=Darkly

@@ -91,6 +91,8 @@ grep -qx 'ShowUpdatePage=false' /etc/xdg/plasma-welcomerc 2>/dev/null && grep -q
 grep -qx "Engine=none" /etc/xdg/ksplashrc 2>/dev/null && [[ "$(readlink -f /etc/systemd/user/plasma-ksplash.service)" == /dev/null ]] && pass "no KDE splash screen after sign-in" || bad "KDE splash screen still on"
 [[ -f /usr/share/plasma/plasmoids/org.sulbos.calendar/contents/ui/main.qml ]] && pass "SulbOS calendar widget" || bad "SulbOS calendar widget missing"
 [[ -f /usr/share/plasma/look-and-feel/org.sulbos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js ]] && pass "SulbOS layout package" || bad "SulbOS layout package missing"
+[[ -f /usr/share/plasma/look-and-feel/org.sulbos.desktop.dark/contents/defaults && -f /usr/share/plasma/look-and-feel/org.sulbos.desktop/contents/previews/preview.png ]] && grep -qx "DefaultDarkLookAndFeel=org.sulbos.desktop.dark" /etc/xdg/kdeglobals && pass "Quick Settings offers SulbOS light and dark" || bad "Quick Settings still offers KDE Breeze themes"
+grep -qx "Icon=systemsettings" /usr/share/applications/systemsettings.desktop && [[ ! -e /usr/share/icons/SulbOS/apps/scalable/preferences-system.svg ]] && pass "Settings pages keep their own icons" || bad "Settings pages may all show the Settings icon"
 grep -q "^ColorScheme=SulbOSLight" /etc/xdg/kdeglobals && pass "default colour scheme" || bad "default colour scheme not set"
 grep -q '^theme=__aurorae__svg__sulbos-light' /etc/xdg/kwinrc && pass "default window frame" || bad "default window frame not set"
 
