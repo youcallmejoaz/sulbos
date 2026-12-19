@@ -1,32 +1,31 @@
 # Test-only images for the update and rollback test (spec section 12, gate 6). Never published.
 # VERSION 1 and 2 are good images. BROKEN=1 adds a required health check that always fails,
 # so greenboot must roll the PC back by itself.
+# One RUN step only: on some CI hosts every extra layer on the full image costs minutes.
+# Test machines only: no screen lock or screen-off, autologin of the test user, SSH, no
+# first-boot wizard or Welcome Center window, the tablet keyboard test marker, and unsigned
+# test images allowed. Real installs keep all of these.
 ARG FROM_IMAGE=localhost/sulbos:ci
 FROM ${FROM_IMAGE}
 ARG VERSION=1
 ARG BROKEN=0
-COPY ci-autologin.conf /etc/plasmalogin.conf.d/50-ci-autologin.conf
-# Test machines only: no automatic screen lock or screen-off, so screenshots show the desktop.
-RUN kwriteconfig6 --file /etc/xdg/kscreenlockerrc --group Daemon --key Autolock false && \
-    kwriteconfig6 --file /etc/xdg/kscreenlockerrc --group Daemon --key LockOnResume false && \
-    kwriteconfig6 --file /etc/xdg/powerdevilrc --group AC --group Display --key DimDisplayWhenIdle false && \
-    kwriteconfig6 --file /etc/xdg/powerdevilrc --group AC --group Display --key TurnOffDisplayWhenIdle false && \
-    kwriteconfig6 --file /etc/xdg/powerdevilrc --group AC --group SuspendAndShutdown --key AutoSuspendAction 0
-COPY ci-testuser.service /etc/systemd/system/ci-testuser.service
-RUN systemctl enable ci-testuser.service
-# Test machines only: skip the first-boot "Welcome to Plasma" setup (plasma-setup), which
-# otherwise signs in its own setup account instead of the test user. Real installs keep it.
-RUN mkdir -p /etc/sulbos && touch /etc/sulbos/tablet-input-test
-RUN touch /etc/plasma-setup-done && (systemctl disable plasma-setup.service 2>/dev/null || true)
-# Test machines only: no KDE Welcome Center window over the screenshots.
-RUN rm -f /etc/xdg/autostart/org.kde.plasma-welcome.desktop
 # A distinct version per test image, like real builds (45.<date>.<build number>).
 LABEL org.opencontainers.image.version="45.20990101.${VERSION}"
 LABEL org.sulbos.whats-new="Test notes for version ${VERSION}"
-COPY ci-registry.conf /etc/containers/registries.conf.d/50-sulbos-ci.conf
-# Test images are not signed; switch the signature check off on the test machine only.
-RUN sed -i 's/^REQUIRE_SIGNATURE=.*/REQUIRE_SIGNATURE=no/' /etc/sulbos/update.conf
-RUN systemctl enable sshd.service && \
+RUN --mount=type=bind,source=.,target=/ci \
+    install -Dm0644 /ci/ci-autologin.conf /etc/plasmalogin.conf.d/50-ci-autologin.conf && \
+    install -Dm0644 /ci/ci-testuser.service /etc/systemd/system/ci-testuser.service && \
+    install -Dm0644 /ci/ci-registry.conf /etc/containers/registries.conf.d/50-sulbos-ci.conf && \
+    kwriteconfig6 --file /etc/xdg/kscreenlockerrc --group Daemon --key Autolock false && \
+    kwriteconfig6 --file /etc/xdg/kscreenlockerrc --group Daemon --key LockOnResume false && \
+    kwriteconfig6 --file /etc/xdg/powerdevilrc --group AC --group Display --key DimDisplayWhenIdle false && \
+    kwriteconfig6 --file /etc/xdg/powerdevilrc --group AC --group Display --key TurnOffDisplayWhenIdle false && \
+    kwriteconfig6 --file /etc/xdg/powerdevilrc --group AC --group SuspendAndShutdown --key AutoSuspendAction 0 && \
+    systemctl enable ci-testuser.service sshd.service && \
+    mkdir -p /etc/sulbos && touch /etc/sulbos/tablet-input-test && \
+    touch /etc/plasma-setup-done && (systemctl disable plasma-setup.service 2>/dev/null || true) && \
+    rm -f /etc/xdg/autostart/org.kde.plasma-welcome.desktop && \
+    sed -i 's/^REQUIRE_SIGNATURE=.*/REQUIRE_SIGNATURE=no/' /etc/sulbos/update.conf && \
     mkdir -p /usr/share/sulbos-ci && echo "${VERSION}" > /usr/share/sulbos-ci/version && \
     if [ "${BROKEN}" = 1 ]; then \
       printf '#!/bin/bash\necho "CI: deliberately broken image"\nexit 1\n' > /usr/lib/greenboot/check/required.d/99-ci-broken.sh && \

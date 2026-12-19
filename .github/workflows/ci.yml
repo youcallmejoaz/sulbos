@@ -68,6 +68,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
+          echo "Container storage: $(sudo podman info --format '{{.Store.GraphDriverName}} on {{.Store.GraphRoot}}')"
+          findmnt -no FSTYPE -T /var/lib/containers || true
 
       - name: Build image (gate 1, includes bootc container lint)
         id: build

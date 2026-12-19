@@ -86,7 +86,13 @@ grep -q '^NAME="SulbOS"' /usr/lib/os-release && grep -q '^ID=' /usr/lib/os-relea
 [[ -x /usr/libexec/sulbos-tablet-input && -f /etc/xdg/autostart/sulbos-tablet-input.desktop ]] && pass "tablet mode keyboard service installed (K-19)" || bad "tablet mode keyboard service missing"
 [[ -x /usr/libexec/sulbos-migrate && -f /etc/xdg/autostart/sulbos-migrate.desktop && -f /usr/share/sulbos/migrations/0001-sulbos-look.sh ]] && pass "settings migrations installed" || bad "settings migrations missing"
 [[ -f /usr/share/plasma/plasmoids/org.sulbos.weather/contents/ui/main.qml ]] && pass "SulbOS weather widget" || bad "SulbOS weather widget missing"
-[[ -d /usr/share/plasma/plasmoids/org.kde.plasma.calendar ]] && pass "calendar widget available" || bad "calendar widget missing (kdeplasma-addons)"
+# Plasma 6 ships most widgets as compiled plugins, not as folders of QML files.
+if [[ -d /usr/share/plasma/plasmoids/org.kde.plasma.calendar || -e /usr/lib64/qt6/plugins/plasma/applets/org.kde.plasma.calendar.so ]]; then
+	pass "calendar widget available"
+else
+	bad "calendar widget missing ($(rpm -q kdeplasma-addons 2>&1))"
+	ls /usr/lib64/qt6/plugins/plasma/applets/ 2>/dev/null | grep -i calendar || true
+fi
 [[ -f /usr/share/plasma/look-and-feel/org.sulbos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js ]] && pass "SulbOS layout package" || bad "SulbOS layout package missing"
 grep -q "^ColorScheme=SulbOSLight" /etc/xdg/kdeglobals && pass "default colour scheme" || bad "default colour scheme not set"
 grep -q '^theme=__aurorae__svg__sulbos-light' /etc/xdg/kwinrc && pass "default window frame" || bad "default window frame not set"
