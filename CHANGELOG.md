@@ -2,6 +2,12 @@
 
 Plain English notes for Joel. Newest first. Each entry ends with what you must do on your PC.
 
+## 19 December 2026: SulbOS is ready to install
+
+* The first stable version of SulbOS is published. It is the plain desktop that passed every test; the Mac look comes later as an update.
+* In a test machine, a fresh Fedora Kinoite switched to SulbOS with one command and kept the account, files and computer name.
+* What you must do on your PC: follow the install guide when you are ready (docs/PHASE3_GUIDE.md).
+
 ## 19 December 2026: your Dell passed the hardware test (Phase 0)
 
 * Your Dell was tested with Linux from a USB stick. Wi-Fi, Bluetooth, speakers, microphone, camera, touchscreen, touchpad gestures, brightness, volume and keyboard-light keys, battery, flipping into tablet mode, and screen rotation all work.

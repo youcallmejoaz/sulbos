@@ -40,6 +40,10 @@ jobs:
           TARGET: ${{ inputs.target || 'ghcr.io/youcallmejoaz/sulbos:testing' }}
         run: sudo tests/vm/switch-test.sh "$TARGET" "$PWD/switch-results"
 
+      - name: Make results readable
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" switch-results 2>/dev/null || true
+
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
