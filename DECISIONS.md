@@ -236,3 +236,10 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Decision: install SulbOS on the Dell at Phase 3, as the spec orders, without waiting for the Mac look. The Phase 4 look and later phases reach the Dell through Software Update, with no reinstall.
 * Reason: it proves the update system on the real laptop before anything visual depends on it, and Windows stays on the PC either way (D-009).
 * Phase 3 still needs what the spec requires first: Phase 0 passed with Joel's agreement, Phase 2's exit (updates and both rollbacks proven in a VM), and his work-critical apps checked (spec section 10, `APPS_REPORT.md`).
+
+## D-039 The start menu shows at every start, with Windows on it
+
+* Status: Built 19 Dec 2026 after the Dell started straight into Fedora Kinoite with no Windows choice (K-20). Dual boot is the plan (D-009), so Joel must be able to pick Windows without knowing about F12.
+* Decision: `sulbos-boot-menu.service` runs once per boot and keeps a marked block in `/boot/grub2/custom.cfg`, the file GRUB reads for local additions on Fedora (both classic and bootupd static configs source it). The block shows the menu for 5 seconds and adds "Windows" (a chainload of Windows Boot Manager) when Windows is on an EFI partition and GRUB does not list it already. Anything else in the file is kept; nothing is written when the block is already right. It also clears Fedora's "menu_auto_hide" setting.
+* Why not os-prober and grub2-mkconfig: image-based systems use a static GRUB config managed by bootupd; regenerating it fights the update system.
+* Limit: SulbOS starts first by default after 5 seconds; picking Windows as the default is a later Settings option.

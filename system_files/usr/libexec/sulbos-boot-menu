@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# SulbOS start menu (D-039, K-20). Runs once per boot.
+# Fedora's image-based systems hide the GRUB menu (1 second, or auto-hide) and do not look for
+# Windows, so a dual-boot Dell starts straight into Linux with no way to pick Windows.
+# This writes a small, marked block into /boot/grub2/custom.cfg (the file GRUB reads for
+# local additions on Fedora and bootupd systems) that:
+#   * shows the menu for 5 seconds at every start, and
+#   * adds "Windows" when Windows Boot Manager is on the EFI partition.
+# Anything else in custom.cfg is kept. Nothing is written if the block is already right.
+set -euo pipefail
+
+grubdir=/boot/grub2
+custom=$grubdir/custom.cfg
+esp=/boot/efi
+begin='### BEGIN SulbOS boot menu (managed, D-039) ###'
+end='### END SulbOS boot menu ###'
+
+[[ -d $grubdir ]] || { echo "sulbos-boot-menu: no $grubdir, nothing to do"; exit 0; }
+
+block="$begin
+set timeout_style=menu
+set timeout=5"
+
+# Is Windows Boot Manager on an EFI partition? Image-based Fedora often leaves the EFI
+# partition unmounted, so look at each one read-only if it is not mounted at /boot/efi.
+windows_present() {
+	[[ -f $esp/EFI/Microsoft/Boot/bootmgfw.efi ]] && return 0
+	local dev mnt found=1
+	while read -r dev; do
+		mnt=$(mktemp -d)
+		if mount -o ro "$dev" "$mnt" 2>/dev/null; then
+			[[ -f $mnt/EFI/Microsoft/Boot/bootmgfw.efi ]] && found=0
+			umount "$mnt"
+		fi
+		rmdir "$mnt"
+		((found == 0)) && return 0
+	done < <(lsblk -rnpo NAME,PARTTYPE | awk 'tolower($2) == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" { print $1 }')
+	return 1
+}
+
+# Windows, if its boot manager is on an EFI partition and GRUB does not list it already.
+if windows_present && ! grep -qs 'bootmgfw.efi' "$grubdir/grub.cfg"; then
+	block+="
+if [ \"\$grub_platform\" = \"efi\" ]; then
+  menuentry 'Windows' --class windows --id sulbos-windows {
+    insmod part_gpt
+    insmod fat
+    insmod chain
+    search --no-floppy --file --set=root /EFI/Microsoft/Boot/bootmgfw.efi
+    chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+  }
+fi"
+fi
+block+="
+$end"
+
+current=""
+[[ -f $custom ]] && current=$(cat "$custom")
+# Everything outside our block stays as the user left it.
+others=$(printf '%s\n' "$current" | sed "/^${begin//\//\\/}\$/,/^${end//\//\\/}\$/d")
+new=$(printf '%s\n%s\n' "$others" "$block" | sed '/./,$!d')
+
+if [[ $new != "$current" ]]; then
+	tmp=$(mktemp "$grubdir/.custom.cfg.XXXXXX")
+	printf '%s\n' "$new" >"$tmp"
+	chmod 0644 "$tmp"
+	mv -f "$tmp" "$custom"
+	echo "sulbos-boot-menu: updated $custom"
+fi
+
+# Classic (non-static) GRUB configs hide the menu through this setting; show it.
+if command -v grub2-editenv >/dev/null && grep -q '^menu_auto_hide=' < <(grub2-editenv - list 2>/dev/null); then
+	grub2-editenv - unset menu_auto_hide
+	echo "sulbos-boot-menu: menu no longer hidden"
+fi
+exit 0

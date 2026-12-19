@@ -64,6 +64,10 @@ rpm -q iio-sensor-proxy >/dev/null 2>&1 && pass "rotation sensor service (iio-se
 rpm -q libwacom >/dev/null 2>&1 && pass "pen and touch data (libwacom)" || echo "NOTE libwacom not installed"
 rpm -qa | grep -qiE '^(plasma-keyboard|maliit-keyboard)' && pass "on-screen keyboard package" || echo "NOTE no on-screen keyboard package found"
 
+echo "== Dual boot and Wi-Fi (D-039) =="
+[[ -x /usr/libexec/sulbos-boot-menu ]] && [[ $(systemctl is-enabled sulbos-boot-menu.service 2>/dev/null) == enabled ]] && pass "start menu service enabled" || bad "start menu service missing or not enabled"
+grep -q 'wifi.powersave = 2' /usr/lib/NetworkManager/conf.d/zz-sulbos-wifi-powersave.conf && pass "Wi-Fi power saving off (K-21)" || bad "Wi-Fi power saving setting missing"
+
 echo "INSPECT DONE"
 exit $fail
 INNER
