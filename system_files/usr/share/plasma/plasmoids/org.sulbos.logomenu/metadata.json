@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "SulbOS" }],
+        "Category": "System Information",
+        "Description": "The SulbOS menu at the left of the menu bar (spec 7.2).",
+        "Icon": "start-here",
+        "Id": "org.sulbos.logomenu",
+        "License": "GPL-3.0-or-later",
+        "Name": "SulbOS Menu",
+        "Version": "1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

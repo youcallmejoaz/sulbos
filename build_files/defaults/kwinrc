@@ -29,3 +29,7 @@ UseNativeDecorationShadows=true
 # Spec 7.4: app switcher on Alt+Tab with large icons.
 [TabBox]
 LayoutName=big_icons
+
+# The Meta (Windows) key alone opens Search, as there is no app launcher menu (spec 7.4).
+[ModifierOnlyShortcuts]
+Meta=org.kde.krunner,/App,,toggleDisplay
