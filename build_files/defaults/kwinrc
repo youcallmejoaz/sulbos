@@ -11,6 +11,11 @@ ButtonsOnRight=
 # The window frame draws the outline and shadow, so the effect adds none of its own.
 [Plugins]
 kwin4_effect_shapecornersEnabled=true
+# Spec 7.6: minimize with Magic Lamp, open and close with Scale.
+magiclampEnabled=true
+squashEnabled=false
+scaleEnabled=true
+fadeEnabled=false
 
 [Round-Corners]
 Size=16
@@ -20,3 +25,7 @@ InactiveOutlineThickness=0
 SecondOutlineThickness=0
 InactiveSecondOutlineThickness=0
 UseNativeDecorationShadows=true
+
+# Spec 7.4: app switcher on Alt+Tab with large icons.
+[TabBox]
+LayoutName=big_icons
