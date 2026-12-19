@@ -294,3 +294,11 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * The videos: drawn by `design/gen/livewallpaper.py` from the same colours as the still wallpaper, 1920 by 1080, 30 frames a second, a 20 second seamless loop, VP9 (decoded by the Dell's Intel graphics). Original artwork, no downloads.
 * Why not "Smart Video Wallpaper Reborn" (maintained, GPL): it runs shell commands from QML on a timer and edits files in the home folder from its settings page, which conflicts with spec 6.5 and the reliability bar. Ours needs neither.
 * Not yet: pausing while the screen is locked; checking the frame budget on the Dell (spec 11).
+
+## D-038 Tablet mode turns the built-in keyboard and touchpad off (K-19)
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026, after Phase 0 found the keys behind the folded screen still type.
+* Decision: `sulbos-tablet-input`, a small Qt service in each session, watches KWin's tablet mode and switches the built-in keyboard and touchpad off through KWin's own per-device setting, and back on when the laptop is unfolded. The touchscreen, the on-screen keyboard, the power and volume buttons, and every USB or Bluetooth keyboard and mouse are never touched.
+* Only a real fold counts: KWin must see the hardware tablet switch and the touch mode setting must be automatic. If Joel sets touch mode to "always on", the keyboard stays on.
+* Safety: KWin remembers a disabled device across restarts, so the service writes down every device before it turns it off, and at each login it turns them back on before anything else. A crash in tablet mode can therefore never leave the laptop without a keyboard after a restart.
+* Tests: the VM test forces tablet mode and checks that the virtual machine's built-in keyboard goes off and comes back on (test machines have no hardware switch, so they set a test-only marker file). Joel confirms on the Dell after install (`TEST_CHECKLIST.md`).

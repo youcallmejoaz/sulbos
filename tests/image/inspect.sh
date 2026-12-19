@@ -83,6 +83,7 @@ grep -q '^DolphinSidebarOpacity=' /etc/xdg/darklyrc && pass "frosted Files sideb
 grep -q '^NAME="SulbOS"' /usr/lib/os-release && grep -q '^ID=' /usr/lib/os-release && pass "system name is SulbOS" || bad "system name not SulbOS"
 [[ ! -e /etc/xdg/autostart/org.kde.plasma-welcome.desktop ]] && pass "KDE Welcome Center does not open by itself" || bad "KDE Welcome Center still opens"
 [[ -s /usr/share/plasma/wallpapers/org.sulbos.live/contents/videos/sulbos-light.webm && -s /usr/share/plasma/wallpapers/org.sulbos.live/contents/videos/sulbos-dark.webm ]] && pass "live wallpaper and its videos" || bad "live wallpaper videos missing"
+[[ -x /usr/libexec/sulbos-tablet-input && -f /etc/xdg/autostart/sulbos-tablet-input.desktop ]] && pass "tablet mode keyboard service installed (K-19)" || bad "tablet mode keyboard service missing"
 [[ -x /usr/libexec/sulbos-migrate && -f /etc/xdg/autostart/sulbos-migrate.desktop && -f /usr/share/sulbos/migrations/0001-sulbos-look.sh ]] && pass "settings migrations installed" || bad "settings migrations missing"
 [[ -f /usr/share/plasma/plasmoids/org.sulbos.weather/contents/ui/main.qml ]] && pass "SulbOS weather widget" || bad "SulbOS weather widget missing"
 [[ -d /usr/share/plasma/plasmoids/org.kde.plasma.calendar ]] && pass "calendar widget available" || bad "calendar widget missing (kdeplasma-addons)"

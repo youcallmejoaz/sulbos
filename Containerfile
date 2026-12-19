@@ -20,7 +20,10 @@ RUN --mount=type=cache,dst=/var/cache \
         kf6-kcmutils-devel kf6-ki18n-devel kf6-kcoreaddons-devel && \
     cmake -S /src/updater -B /build/updater -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && \
     cmake --build /build/updater -j"$(nproc)" && \
-    DESTDIR=/out cmake --install /build/updater
+    DESTDIR=/out cmake --install /build/updater && \
+    cmake -S /src/tabletinput -B /build/tabletinput -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release && \
+    cmake --build /build/tabletinput -j"$(nproc)" && \
+    DESTDIR=/out cmake --install /build/tabletinput
 
 # KWin effect for rounded window corners on all four sides (spec 7.1, D-011), built against
 # the base's exact KWin. If it stops compiling on a new Plasma, the build fails and nothing ships.

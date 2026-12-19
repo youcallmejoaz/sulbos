@@ -188,6 +188,31 @@ else
 fi
 set_wallpaper org.kde.image
 sleep 3
+# Tablet mode (K-19): force KWin into tablet mode and check that the built-in keyboard is
+# switched off, then back to automatic and check that it is on again.
+kwin_user() { ssh_vm "systemd-run --machine=sulbostest@.host --user --collect --wait --quiet --pipe $1" 2>/dev/null; }
+at_keyboard_enabled() {
+	local dev
+	for dev in $(kwin_user "gdbus call --session --dest org.kde.KWin --object-path /org/kde/KWin/InputDevice --method org.freedesktop.DBus.Properties.Get org.kde.KWin.InputDeviceManager devicesSysNames" | grep -o "event[0-9]*"); do
+		if grep -q "AT Translated" <<<"$(kwin_user "gdbus call --session --dest org.kde.KWin --object-path /org/kde/KWin/InputDevice/$dev --method org.freedesktop.DBus.Properties.Get org.kde.KWin.InputDevice name")"; then
+			kwin_user "gdbus call --session --dest org.kde.KWin --object-path /org/kde/KWin/InputDevice/$dev --method org.freedesktop.DBus.Properties.Get org.kde.KWin.InputDevice enabled" | grep -o "true\|false"
+			return
+		fi
+	done
+	echo unknown
+}
+set_tablet_mode() { # on or auto
+	# --notify: KWin watches this setting and switches at once.
+	kwin_user "kwriteconfig6 --notify --file kwinrc --group Input --key TabletMode $1" >/dev/null
+	sleep 4
+}
+set_tablet_mode on
+state=$(at_keyboard_enabled)
+if [[ $state == false ]]; then echo "PASS built-in keyboard off in tablet mode"; else echo "FAIL built-in keyboard in tablet mode: $state"; ui_fail=1; fi
+set_tablet_mode auto
+state=$(at_keyboard_enabled)
+if [[ $state == true ]]; then echo "PASS built-in keyboard back on after tablet mode"; else echo "FAIL built-in keyboard after tablet mode: $state"; ui_fail=1; fi
+ssh_vm 'journalctl -M sulbostest@.host --user -b --no-pager 2>/dev/null | grep -i "sulbos-tablet-input" | tail -n 5' || true
 helper download | tee "$work/dl.json"
 if grep -q '"ok": true' "$work/dl.json"; then echo "PASS helper downloaded the update"; else echo "FAIL helper download"; fail=1; fi
 helper apply-at-restart

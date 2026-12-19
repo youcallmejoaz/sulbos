@@ -16,6 +16,7 @@ COPY ci-testuser.service /etc/systemd/system/ci-testuser.service
 RUN systemctl enable ci-testuser.service
 # Test machines only: skip the first-boot "Welcome to Plasma" setup (plasma-setup), which
 # otherwise signs in its own setup account instead of the test user. Real installs keep it.
+RUN mkdir -p /etc/sulbos && touch /etc/sulbos/tablet-input-test
 RUN touch /etc/plasma-setup-done && (systemctl disable plasma-setup.service 2>/dev/null || true)
 # Test machines only: no KDE Welcome Center window over the screenshots.
 RUN rm -f /etc/xdg/autostart/org.kde.plasma-welcome.desktop
