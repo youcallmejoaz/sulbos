@@ -17,6 +17,7 @@ bar.height = 30;
 bar.lengthMode = "fill";
 bar.floating = false;
 bar.addWidget("org.sulbos.logomenu");
+bar.addWidget("org.sulbos.appname");
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
