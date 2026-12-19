@@ -38,3 +38,9 @@ LayoutName=big_icons
 # The Meta (Windows) key alone opens Search, as there is no app launcher menu (spec 7.4).
 [ModifierOnlyShortcuts]
 Meta=org.kde.krunner,/App,,toggleDisplay
+
+# Frosted glass behind the menu bar, Dock and popups (spec 7.1). Strength 8 of 15 stays
+# smooth on the reference UHD 620; Settings can lower it (D-027).
+[Effect-blur]
+BlurStrength=8
+NoiseStrength=2

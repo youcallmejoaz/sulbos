@@ -1,0 +1,28 @@
+{
+  "KPackageStructure": "Plasma/Theme",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "SulbOS"
+      }
+    ],
+    "Description": "SulbOS glass: frosted menu bar, Dock and popups.",
+    "Id": "sulbos",
+    "License": "GPL-3.0-or-later",
+    "Name": "SulbOS",
+    "Version": "1"
+  },
+  "X-Plasma-API": "5.0",
+  "ContrastEffect": {
+    "enabled": true,
+    "contrast": 0.8,
+    "intensity": 1.6,
+    "saturation": 1.8
+  },
+  "AdaptiveTransparency": {
+    "enabled": false
+  },
+  "BlurBehindEffect": {
+    "enabled": true
+  }
+}
