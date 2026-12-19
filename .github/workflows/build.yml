@@ -75,6 +75,8 @@ jobs:
       - name: Build Image
         id: build-image
         run: |
+          export SULBOS_VERSION="45.$(date -u +%Y%m%d).${GITHUB_RUN_NUMBER}"
+          echo "SulbOS version: ${SULBOS_VERSION}"
           just build \
             ${IMAGE_NAME} \
             ${DEFAULT_TAG}

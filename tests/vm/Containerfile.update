@@ -13,6 +13,10 @@ RUN systemctl enable ci-testuser.service
 # Test machines only: skip the first-boot "Welcome to Plasma" setup (plasma-setup), which
 # otherwise signs in its own setup account instead of the test user. Real installs keep it.
 RUN touch /etc/plasma-setup-done && (systemctl disable plasma-setup.service 2>/dev/null || true)
+# Test machines only: no KDE Welcome Center window over the screenshots.
+RUN rm -f /etc/xdg/autostart/org.kde.plasma-welcome.desktop
+# A distinct version per test image, like real builds (45.<date>.<build number>).
+LABEL org.opencontainers.image.version="45.20990101.${VERSION}"
 COPY ci-registry.conf /etc/containers/registries.conf.d/50-sulbos-ci.conf
 # Test images are not signed; switch the signature check off on the test machine only.
 RUN sed -i 's/^REQUIRE_SIGNATURE=.*/REQUIRE_SIGNATURE=no/' /etc/sulbos/update.conf

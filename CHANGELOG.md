@@ -2,6 +2,15 @@
 
 Plain English notes for Joel. Newest first. Each entry ends with what you must do on your PC.
 
+## 19 December 2026: Software Update works in the test machine (Phase 2)
+
+* A new Software Update page in System Settings shows your version, checks for updates, downloads them, and installs them at your next restart. It warns you before a big download on a metered connection.
+* Every update's signature is checked before it is downloaded. An unsigned image is refused.
+* "Restore Previous Version" brings the version you had before back at the next restart, and a broken update is still undone by itself.
+* Each build now has its own version number (for example 45.20261219.12), so the page never offers the version you already have.
+* Not done yet: the "What's New" notes for each update.
+* What you must do on your PC: no action. Nothing is installed on your PC yet.
+
 ## 18 December 2026: the build pipeline and safety net work (Phase 1)
 
 * SulbOS now builds automatically on GitHub and is tested in a virtual machine before anything is published: it starts, reaches the login screen, and passes its health check.
