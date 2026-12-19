@@ -154,17 +154,25 @@ def panel_svg(tok):
     r = tok["radius"]["dock"]
     dock = m[tok["material"]["use"]["dock"]]
     bar = m[tok["material"]["use"]["menubar"]]
-    # Default frame: the floating Dock (rounded glass).
-    glass_frame(sh, "", r, round(dock["tint_alpha"] + 0.18, 2), dock["highlight"] * 0.6, dock["stroke"] + 0.04)
-    mask_frame(sh, "", r)
+    # Bottom edge: the floating Dock (rounded glass).
+    glass_frame(sh, "south-", r, round(dock["tint_alpha"] + 0.18, 2), dock["highlight"] * 0.6, dock["stroke"] + 0.04)
+    mask_frame(sh, "south-", r)
+    hints(sh, "south-", 6, 6, 8, 8)
+    # Default frame, kept small on purpose. Every new panel starts on this frame before
+    # Plasma picks the edge frame, and Plasma 6.8 saves the frame's top plus bottom height as
+    # the panel's minimum size: with the Dock's 26 px corners here the menu bar was stuck at
+    # 52 px. Its margins also set the Dock's gap above the screen edge, so they stay 6/6/8/8.
+    glass_frame(sh, "", 0, round(dock["tint_alpha"] + 0.18, 2), 0.0, 0.0, square=True)
+    mask_frame(sh, "", 0, square=True)
     hints(sh, "", 6, 6, 8, 8)
     # Top edge: the menu bar, nearly clear and flat (D-028).
     # macOS Tahoe's menu bar is see-through with no edge line, so the wallpaper shows through.
     glass_frame(sh, "north-", 0, round(bar["tint_alpha"] * 0.5, 2), 0.0, 0.0, square=True)
     mask_frame(sh, "north-", 0, square=True)
     hints(sh, "north-", 2, 2, 8, 8)
-    # One soft shadow (Plasma gives every panel the same one, so it stays light for the menu bar).
-    shadow_frame(sh, r, 12, 0.14)
+    # One soft shadow. Plasma gives every panel the same one, and macOS Tahoe's menu bar has
+    # none, so it stays faint: a soft lift under the Dock, barely there under the menu bar.
+    shadow_frame(sh, r, 10, 0.07)
     return sh.svg()
 
 

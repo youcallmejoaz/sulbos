@@ -28,16 +28,18 @@ bar.addWidget("org.sulbos.appname");
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
 var tray = bar.addWidget("org.kde.plasma.systemtray");
-// Like macOS: battery, Wi-Fi, sound, Bluetooth and notifications in the bar; the rest
-// (disks, display setup, clipboard, brightness, keyboard layout) behind the small arrow.
-var trayBox = desktopById(tray.readConfig("SystrayContainmentId"));
-if (trayBox) {
-    trayBox.currentConfigGroup = ["General"];
-    trayBox.writeConfig("hiddenItems", ["org.kde.plasma.devicenotifier", "org.kde.kscreen",
-        "org.kde.plasma.clipboard", "org.kde.plasma.brightness", "org.kde.plasma.keyboardlayout",
-        "org.kde.plasma.manage-inputmethod", "org.kde.plasma.printmanager", "org.kde.plasma.cameraindicator",
-        "org.kde.plasma.keyboardindicator", "org.kde.plasma.weather"].join(","));
-}
+// Like macOS: only Wi-Fi, battery, sound, Bluetooth and notifications sit in the menu bar,
+// always shown, with no overflow arrow. Plasma 6.8's tray is one applet that keeps these
+// lists in its own [General] settings. "knownItems" lists every widget so the tray does not
+// switch the others back on by itself. Disks show in Files, display and keyboard settings
+// are in Settings, brightness is on the keys.
+tray.currentConfigGroup = ["General"];
+tray.writeConfig("extraItems", ["org.kde.plasma.networkmanagement", "org.kde.plasma.battery",
+    "org.kde.plasma.volume", "org.kde.plasma.bluetooth", "org.kde.plasma.notifications"].join(","));
+tray.writeConfig("knownItems", knownWidgetTypes.join(","));
+tray.writeConfig("hiddenItems", "");
+tray.writeConfig("showAllItems", true);
+tray.currentConfigGroup = [];
 var clock = bar.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", true);

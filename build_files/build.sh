@@ -52,6 +52,9 @@ for unit in \
     systemctl mask "${unit}"
 done
 systemctl --global mask flatpak-user-update.timer
+# No KDE splash screen after sign-in (macOS shows none). Plasma 6.8 starts it as a user
+# service, which still ran with Engine=none in /etc/xdg/ksplashrc, so mask the service too.
+systemctl --global mask plasma-ksplash.service
 
 # Phase 4 look (spec 7.1): interface and code fonts. Inter is the closest open-source
 # match to the macOS interface font; Apple's SF fonts are never shipped (spec section 4).

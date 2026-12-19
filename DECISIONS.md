@@ -311,3 +311,11 @@ Status words: Agreed (Joel agreed), Spec (decided in `docs/SPEC.md`), Proposed (
 * Decision: `sulbos-boot-menu.service` runs once per boot and keeps a marked block in `/boot/grub2/custom.cfg`, the file GRUB reads for local additions on Fedora (both classic and bootupd static configs source it). The block shows the menu for 5 seconds and adds "Windows" (a chainload of Windows Boot Manager) when Windows is on an EFI partition and GRUB does not list it already. Anything else in the file is kept; nothing is written when the block is already right. It also clears Fedora's "menu_auto_hide" setting.
 * Why not os-prober and grub2-mkconfig: image-based systems use a static GRUB config managed by bootupd; regenerating it fights the update system.
 * Limit: SulbOS starts first by default after 5 seconds; picking Windows as the default is a later Settings option.
+
+## D-040 Menu bar size, menu bar extras and the splash screen (Phase 4 look)
+
+* Status: Built on branch `phase4-prep`, 19 Dec 2026, after one full review of the CI screenshots against macOS Tahoe.
+* Menu bar size: Plasma 6.8.4 gives every new panel the theme's default frame first, and saves that frame's top plus bottom height as the panel's smallest size. Our default frame was the Dock (26 px corners), so the menu bar was stuck at 52 px whatever the layout asked. The Dock now uses the bottom edge frame (`south-`), and the default frame is a small square one, so the menu bar can be 28 px. Plasma's newer code (master, Dec 2026) no longer saves this minimum, so the fix stays correct after an upgrade.
+* Menu bar extras: the tray shows Wi-Fi, battery, sound, Bluetooth and notifications, always, with no overflow arrow (`extraItems`, `showAllItems` in the tray applet's own settings). The rest is off until the SulbOS Control Center exists (K-16). Alternative kept back: hide them behind Plasma's arrow, which macOS does not have.
+* Splash screen: macOS shows none after sign-in. `Engine=none` in `/etc/xdg/ksplashrc` alone did not stop it in the test machine, so the `plasma-ksplash` user service is masked as well.
+* Shadow: Plasma gives the menu bar and the Dock the same shadow, and Tahoe's menu bar has none, so it is faint (7 percent).

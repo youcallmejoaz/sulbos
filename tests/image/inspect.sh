@@ -88,7 +88,7 @@ grep -qx 'ShowUpdatePage=false' /etc/xdg/plasma-welcomerc 2>/dev/null && grep -q
 [[ -x /usr/libexec/sulbos-tablet-input && -f /etc/xdg/autostart/sulbos-tablet-input.desktop ]] && pass "tablet mode keyboard service installed (K-19)" || bad "tablet mode keyboard service missing"
 [[ -x /usr/libexec/sulbos-migrate && -f /etc/xdg/autostart/sulbos-migrate.desktop && -f /usr/share/sulbos/migrations/0001-sulbos-look.sh ]] && pass "settings migrations installed" || bad "settings migrations missing"
 [[ -f /usr/share/plasma/plasmoids/org.sulbos.weather/contents/ui/main.qml ]] && pass "SulbOS weather widget" || bad "SulbOS weather widget missing"
-grep -qx "Engine=none" /etc/xdg/ksplashrc 2>/dev/null && pass "no KDE splash screen after sign-in" || bad "KDE splash screen still on"
+grep -qx "Engine=none" /etc/xdg/ksplashrc 2>/dev/null && [[ "$(readlink -f /etc/systemd/user/plasma-ksplash.service)" == /dev/null ]] && pass "no KDE splash screen after sign-in" || bad "KDE splash screen still on"
 [[ -f /usr/share/plasma/plasmoids/org.sulbos.calendar/contents/ui/main.qml ]] && pass "SulbOS calendar widget" || bad "SulbOS calendar widget missing"
 [[ -f /usr/share/plasma/look-and-feel/org.sulbos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js ]] && pass "SulbOS layout package" || bad "SulbOS layout package missing"
 grep -q "^ColorScheme=SulbOSLight" /etc/xdg/kdeglobals && pass "default colour scheme" || bad "default colour scheme not set"
