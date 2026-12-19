@@ -1,0 +1,7 @@
+# Test machines only: never dim or switch off the screen.
+[AC][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0

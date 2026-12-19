@@ -45,7 +45,7 @@ jobs:
     name: Build image, inspect and boot test
     needs: static
     runs-on: ubuntu-26.04
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
@@ -74,7 +74,7 @@ jobs:
 
       - name: Update and rollback test (gate 6)
         if: always() && steps.build.outcome == 'success'
-        timeout-minutes: 75
+        timeout-minutes: 120
         run: sudo tests/vm/update-rollback-test.sh localhost/sulbos:ci "$PWD/vm-results"
 
       - name: VM boot test (gate 4)

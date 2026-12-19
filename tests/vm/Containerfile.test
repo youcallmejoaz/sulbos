@@ -3,6 +3,8 @@
 ARG SULBOS_IMAGE=localhost/sulbos:ci
 FROM ${SULBOS_IMAGE}
 COPY ci-autologin.conf /etc/plasmalogin.conf.d/50-ci-autologin.conf
+COPY ci-kscreenlockerrc /etc/xdg/kscreenlockerrc
+COPY ci-powerdevilrc /etc/xdg/powerdevilrc
 COPY ci-testuser.service /etc/systemd/system/ci-testuser.service
 RUN systemctl enable ci-testuser.service
 # Test machines only: skip the first-boot "Welcome to Plasma" setup (plasma-setup), which
