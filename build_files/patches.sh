@@ -7,5 +7,5 @@ dnf5 install -y patch
 lock=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
 mkdir -p "/out$lock"
 cp "$lock/LockScreenUi.qml" "/out$lock/"
-patch --forward --fuzz=0 -p1 -d "/out$lock" </patches/lockscreen-layout.patch
+patch --forward --fuzz=0 -p1 -d "/out$lock" <"${PATCH_DIR:-/patches}/lockscreen-layout.patch"
 echo "Patched: $lock/LockScreenUi.qml"
