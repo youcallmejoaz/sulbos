@@ -162,6 +162,12 @@ else
 fi
 sleep 20
 screenshot desktop
+# Look review (K-16): after the migration the weather widget showed without its glass card.
+# A second picture after the desktop shell restarts shows whether a fresh start draws it.
+ssh_vm 'systemctl --user -M sulbostest@.host restart plasma-plasmashell.service' >/dev/null 2>&1 || true
+sleep 20
+screenshot desktop-after-shell-restart
+ssh_vm 'echo "-- desktop widget settings"; grep -E "^\[Containments\]\[1\]\[Applets\]|^plugin=org.sulbos|UserBackgroundHints|immutability" /var/home/sulbostest/.config/plasma-org.kde.plasma.desktop-appletsrc | head -n 30' || true
 if ssh_vm 'pgrep -u sulbostest -x plasma-welcome >/dev/null'; then echo "FAIL KDE Welcome Center opened by itself"; ui_fail=1; else echo "PASS no KDE Welcome Center window"; fi
 echo "-- desktop shell messages (look review)"
 # shellcheck disable=SC2016 # expands inside the test machine, on purpose

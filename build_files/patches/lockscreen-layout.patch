@@ -29,17 +29,17 @@
              id: clock
              property Item shadow: clockShadow
 -            visible: y > 0 && config.alwaysShowClock
-+            visible: config.alwaysShowClock
++            visible: config.alwaysShowClock && !Keyboards.KWinVirtualKeyboard.visible
              anchors.horizontalCenter: parent.horizontalCenter
 -            y: (mainBlock.userList.y + mainStack.y)/2 - height/2
 -            Layout.alignment: Qt.AlignBaseline
-+            y: lockScreenRoot.height * 0.08
++            y: lockScreenRoot.height * 0.07
 +            spacing: 0
 +
 +            PlasmaComponents3.Label {
 +                text: Qt.formatDate(sulbosTime.dateTime, "ddd d MMM")
 +                textFormat: Text.PlainText
-+                font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 2.2)
++                font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.7)
 +                font.weight: Font.DemiBold
 +                color: "white"
 +                Layout.alignment: Qt.AlignHCenter
@@ -47,15 +47,15 @@
 +            PlasmaComponents3.Label {
 +                text: Qt.formatTime(sulbosTime.dateTime, Qt.locale(), Locale.ShortFormat)
 +                textFormat: Text.PlainText
-+                font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 11)
++                font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 7.5)
 +                font.weight: Font.DemiBold
-+                font.letterSpacing: -4.0
++                font.letterSpacing: -2.5
 +                font.features: Object.assign({}, Kirigami.Theme.defaultFont.features, { "tnum": 1 })
 +                color: "white"
 +                opacity: 0.92
 +                renderType: Text.NativeRendering
 +                Layout.alignment: Qt.AlignHCenter
-+                Layout.topMargin: -Kirigami.Units.gridUnit
++                Layout.topMargin: -Math.round(Kirigami.Units.gridUnit * 0.6)
 +            }
 +            PlasmaClock.Clock {
 +                id: sulbosTime
@@ -64,7 +64,7 @@
          }
  
          ListModel {
-@@ -302,13 +334,26 @@
+@@ -302,13 +334,36 @@
              }
          }
  
@@ -74,8 +74,15 @@
 +        Binding {
 +            target: mainBlock.userList.currentItem
 +            property: "faceSize"
-+            value: Kirigami.Units.gridUnit * 4
++            value: Kirigami.Units.gridUnit * 3
 +            when: mainBlock.userList.currentItem !== null
++        }
++        // SulbOS (D-033): the name sits just above the password field, like macOS. Plasma ends
++        // the picture and name at the middle of the block and starts the field well below it.
++        Binding {
++            target: mainBlock.userList.anchors
++            property: "bottomMargin"
++            value: -Kirigami.Units.gridUnit * 3
 +        }
 +
          StackView {
@@ -87,8 +94,11 @@
 -            height: lockScreenRoot.height + Kirigami.Units.gridUnit * 3
 +            // SulbOS (D-033): picture, name and password sit lower, below the large clock, like macOS.
 +            // The whole block moves (not just its picture), so Sleep and Switch User stay on screen.
-+            y: Math.round(lockScreenRoot.height * 0.24)
-+            height: lockScreenRoot.height - y + Kirigami.Units.gridUnit * 3
++            // The block's middle (where the name ends) sits at three quarters of the screen, and
++            // the block ends at the screen's bottom so Sleep and Switch User show in full.
++            // With the on-screen keyboard up (tablet mode) the block moves up above it.
++            y: Keyboards.KWinVirtualKeyboard.visible ? -Math.round(lockScreenRoot.height * 0.1) : Math.round(lockScreenRoot.height * 0.5)
++            height: lockScreenRoot.height - y
              focus: true //StackView is an implicit focus scope, so we need to give this focus so the item inside will have it
  
              // this isn't implicit, otherwise items still get processed for the scenegraph

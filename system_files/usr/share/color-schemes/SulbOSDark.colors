@@ -69,7 +69,7 @@ ForegroundPositive=48,209,88
 DecorationFocus=10,132,255
 DecorationHover=10,132,255
 
-[Colors:Complementary]
+[Colors:Header]
 BackgroundNormal=30,30,30
 BackgroundAlternate=36,36,37
 ForegroundNormal=245,245,247
@@ -83,7 +83,7 @@ ForegroundPositive=48,209,88
 DecorationFocus=10,132,255
 DecorationHover=10,132,255
 
-[Colors:Header]
+[Colors:Complementary]
 BackgroundNormal=30,30,30
 BackgroundAlternate=36,36,37
 ForegroundNormal=245,245,247

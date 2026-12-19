@@ -58,7 +58,6 @@ def scheme(name, mode, tok):
         "View": c(view),
         "Button": c(view) if mode == "light" else mix(view, "#FFFFFF", 0.08),
         "Tooltip": c(view),
-        "Complementary": c(win),
         "Header": c(win),
     }
     lines = ["# Generated from design/tokens.json by design/gen/colors.py. Do not edit by hand.", ""]
@@ -72,6 +71,22 @@ def scheme(name, mode, tok):
         for k, v in common.items():
             lines.append(f"{k}={v}")
         lines.append("")
+    # Complementary: the contrasting set Plasma uses over photos (lock screen, log out
+    # screen). It is dark in both schemes, as in KDE's own Breeze, so text over the
+    # wallpaper is white, like the macOS lock screen.
+    dk = tok["color"]["dark"]
+    dacc = tok["accent"]["dark"]
+    lines.append("[Colors:Complementary]")
+    lines.append(f"BackgroundNormal={c(dk['window_bg'])}")
+    lines.append(f"BackgroundAlternate={mix(dk['window_bg'], dk['text'], 0.03)}")
+    for k, v in common.items():
+        v = {"ForegroundNormal": c(dk["text"]), "ForegroundInactive": c(dk["text_secondary"]),
+             "ForegroundActive": c(dacc), "ForegroundLink": c(dacc), "DecorationFocus": c(dacc),
+             "DecorationHover": c(dacc), "ForegroundVisited": mix(dacc, dk["text"], 0.35),
+             "ForegroundNegative": c(dk["destructive"]), "ForegroundNeutral": c(dk["warning"]),
+             "ForegroundPositive": c(dk["positive"])}.get(k, v)
+        lines.append(f"{k}={v}")
+    lines.append("")
     lines.append("[Colors:Selection]")
     lines.append(f"BackgroundNormal={c(accent)}")
     lines.append(f"BackgroundAlternate={mix(accent, '#000000', 0.15)}")

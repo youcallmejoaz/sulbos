@@ -2,6 +2,12 @@
 
 Plain English notes for Joel. Newest first. Each entry ends with what you must do on your PC.
 
+## 19 December 2026: lock screen like your Mac
+
+* The lock screen now matches your Mac photo: a smaller date and clock at the top, your picture and name low on the screen, the name in white, and the password field under it.
+* With the on-screen keyboard open in tablet mode, the password field moves up above the keyboard.
+* What you must do on your PC: install it from Software Update, then restart.
+
 ## 19 December 2026: the Mac look
 
 * A thin see-through menu bar at the top with the SulbOS menu, the app's name and menus, Wi-Fi, battery, sound and the clock.
